@@ -1,0 +1,64 @@
+{
+  "type": "object",
+  "properties": {
+    "disposition": {
+      "type": "string",
+      "enum": [
+        "rewritten",
+        "clarification",
+        "unchanged"
+      ]
+    },
+    "title": {
+      "type": "string"
+    },
+    "body": {
+      "type": "string"
+    },
+    "references": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "enum": [
+              "goalOutcome",
+              "ambition",
+              "benchmark",
+              "wishPrevent",
+              "rootCause",
+              "prove",
+              "sharpen",
+              "restate",
+              "interview",
+              "reframe",
+              "repro",
+              "subtract",
+              "raw"
+            ]
+          },
+          "excerpt": {
+            "type": "string"
+          },
+          "application": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "excerpt",
+          "application"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "disposition",
+    "title",
+    "body",
+    "references"
+  ],
+  "additionalProperties": false
+}

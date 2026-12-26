@@ -1,0 +1,236 @@
+{
+  "edition": "0.5.0",
+  "checked": "2026-12-26",
+  "note": "独立整理。apply、limit 和 example 是项目解读及示例。find 仅为页内检索词。延伸阅读不参与匹配。",
+  "sources": [
+    {
+      "id": "S1",
+      "title": "The pstack guide · If you only remember one thing",
+      "kind": "pstack 指南",
+      "credit": "pstack · lgs/lauren-plugins",
+      "url": "https://github.com/lgs/lauren-plugins/blob/main/pstack/docs/guide/README.md#if-you-only-remember-one-thing",
+      "secondary": "",
+      "verification": "已对照 GitHub 文档。"
+    },
+    {
+      "id": "S2",
+      "title": "Prompts should feel a little delusional",
+      "kind": "X 帖 · 2026-11-28",
+      "credit": "Lauren Tan (@poteto)",
+      "url": "https://x.com/poteto/status/2126754224843473374",
+      "secondary": "https://poteto.fyi/prompts/prompts-should-feel-a-little-delusional/",
+      "verification": "原帖链接及内容据 poteto.fyi 非官方整理，未直接读取 X 原帖。"
+    },
+    {
+      "id": "S3",
+      "title": "Verify and ship · Benchmark checklist",
+      "kind": "pstack 指南",
+      "credit": "pstack · lgs/lauren-plugins",
+      "url": "https://github.com/lgs/lauren-plugins/blob/main/pstack/docs/guide/06-verify-and-ship.md#vet-a-measured-number-with-benchmark-checklist",
+      "secondary": "",
+      "verification": "已对照 GitHub 文档。"
+    },
+    {
+      "id": "S4",
+      "title": "Fix Root Causes",
+      "kind": "pstack 方法 · Cursor 仓库",
+      "credit": "pstack · cursor/plugins",
+      "url": "https://github.com/cursor/plugins/blob/main/pstack/skills/principle-fix-root-causes/SKILL.md",
+      "secondary": "",
+      "verification": "已对照 GitHub 文档。"
+    },
+    {
+      "id": "S5",
+      "title": "Prove It Works",
+      "kind": "pstack 方法 · Cursor 仓库",
+      "credit": "pstack · cursor/plugins",
+      "url": "https://github.com/cursor/plugins/blob/main/pstack/skills/principle-prove-it-works/SKILL.md",
+      "secondary": "",
+      "verification": "已对照 GitHub 文档。"
+    },
+    {
+      "id": "S6",
+      "title": "Sharpen",
+      "kind": "pstack 技能",
+      "credit": "pstack · lgs/lauren-plugins",
+      "url": "https://github.com/lgs/lauren-plugins/blob/main/pstack/skills/sharpen/SKILL.md",
+      "secondary": "",
+      "verification": "已对照 GitHub 文档。"
+    },
+    {
+      "id": "S7",
+      "title": "In Your Own Words",
+      "kind": "pstack 技能",
+      "credit": "pstack · lgs/lauren-plugins",
+      "url": "https://github.com/lgs/lauren-plugins/blob/main/pstack/skills/in-your-own-words/SKILL.md",
+      "secondary": "",
+      "verification": "已对照 GitHub 文档。"
+    },
+    {
+      "id": "S8",
+      "title": "Automate Anything with Grok Bot",
+      "kind": "X 长文 · 2026-11-18",
+      "credit": "Lauren Tan (@poteto)",
+      "url": "https://x.com/poteto/status/2123159537016533493",
+      "secondary": "https://poteto.fyi/en/articles/automate-anything-with-grok-bot/",
+      "verification": "原帖链接及内容据 poteto.fyi 非官方整理，未直接读取 X 原帖。"
+    },
+    {
+      "id": "S9",
+      "title": "Learn new words",
+      "kind": "X 帖 · 2026-12-02",
+      "credit": "Lauren Tan (@poteto)",
+      "url": "https://x.com/poteto/status/2128224903812006072",
+      "secondary": "https://poteto.fyi/prompts/vocabulary-is-capability-you-can-only-ask-for-what-you-can-imagine/",
+      "verification": "原帖链接及内容据 poteto.fyi 非官方整理，未直接读取 X 原帖。"
+    }
+  ],
+  "methods": [
+    {
+      "id": "ambition",
+      "name": "挑战 100 倍",
+      "source_id": "S2",
+      "find": "100x faster",
+      "apply": "软件提速方向开放时，首句把用户最卡的那一步设为 100 倍挑战，优先找能省掉的整段工作。搭配实测，明确这是探索目标。",
+      "limit": "已有固定目标、只想小改、只问可行性或只测量时，不擅自加码。不要承诺达标。",
+      "example": "以缩短整批照片的导入时间为目标，挑战 100 倍提速。先查哪些解码或读盘可以省掉。"
+    },
+    {
+      "id": "benchmark",
+      "name": "量出用户等了多久",
+      "source_id": "S3",
+      "find": "a median and a range",
+      "apply": "衡量性能时测从操作到拿到结果的完整耗时。相同条件下多跑几次，报中位数和范围。优化后同条件对比，核对输出。",
+      "limit": "只测现状就只交基线。指定秒数或倍数时沿用它。播放速度和成片时长另行处理。",
+      "example": "用同一批照片交替跑新旧版本，报告从点导入到全部可用的等待时间，并核对张数与画质。"
+    },
+    {
+      "id": "wishPrevent",
+      "name": "让同类故障不再复发",
+      "source_id": "S2",
+      "find": "property test",
+      "apply": "开放的闪退或防复发请求，首句指向消除同类故障，把触发条件写成可重复的回归检查。配合共同根因排查。",
+      "limit": "原帖举的是属性测试。把思路用在闪退回归是本项目的改编。只诊断或仅做最小修复时不扩大范围。",
+      "example": "让这类重复保存引起的闪退不再发生。把连续点击保存的步骤写进回归测试，验证修复前失败、修复后通过。"
+    },
+    {
+      "id": "rootCause",
+      "name": "追到第一次出错的位置",
+      "source_id": "S4",
+      "find": "the first place",
+      "apply": "排查故障时沿出错路径回溯，找出最早产生异常的状态。允许修复时从那里改，检查受同一原因影响的入口。",
+      "limit": "只给了症状就别断言根因。只准最小改动时，限制修复范围。",
+      "example": "从报错的保存操作往回查，找到记录首次变为空的地方，确认快捷键和菜单保存是否走到同一路径。"
+    },
+    {
+      "id": "repro",
+      "name": "找到最短复现步骤",
+      "source_id": "S1",
+      "find": "repro first",
+      "apply": "诊断时先找能稳定触发的最短步骤，记下条件及观察结果。无法复现就说明缺什么。修复获准后才用原路径复测。",
+      "limit": "只读日志或明确禁止复现时，直接分析获准查看的证据。",
+      "example": "记录从新建草稿到保存失败的最短操作，说明在哪一步开始偏离预期，暂不改代码。"
+    },
+    {
+      "id": "prove",
+      "name": "用真实结果验收",
+      "source_id": "S5",
+      "find": "the real thing directly",
+      "apply": "能直接检查产物时，要求走真实使用路径。调整播放倍速或动画节奏后，按目标速度试播验证。",
+      "limit": "有明确的小改时无需追加整套测试。用户只要建议时不能要求实际改动。",
+      "example": "按 1.25 倍速完整试播一次，检查转场是否自然、每句字幕是否来得及读完。"
+    },
+    {
+      "id": "restate",
+      "name": "动笔前先对齐目的",
+      "source_id": "S7",
+      "find": "in your own words",
+      "apply": "回复现成消息而目的不明时，让执行者先索取缺少的原文，读后复述希望对方知道什么、做什么，确认后再起草。",
+      "limit": "目的已清楚或要求直接给正文时，省略确认。不要替用户承诺。",
+      "example": "先用你的话说说我想让客户看完后采取什么行动，等我确认再写回信。"
+    },
+    {
+      "id": "interview",
+      "name": "一次只问一个问题",
+      "source_id": "S8",
+      "find": "one question at a time",
+      "apply": "做汇报、提案或计划但关键信息不全时，让执行者每次只问一个缺口，弄清听众、目标或关键限制，再给大纲或方案。",
+      "limit": "已给的内容不重问。要求直接出稿就跳过提问。这里指反向提问技巧，来源是一篇长文。",
+      "example": "给运营团队做季度汇报。先问我希望大家会后做什么决定，一次只问一个问题，再写逐页大纲。"
+    },
+    {
+      "id": "raw",
+      "name": "回到原始材料",
+      "source_id": "S6",
+      "find": "rawest material",
+      "apply": "事实写作、核对和比较时，数字与关键判断追溯到原始材料。保留时间、口径、排除项，缺失数据标明。",
+      "limit": "不发明数据、采访对象或经历。创意写作无需强加资料来源。",
+      "example": "对照订单明细核对每月退货率，标出分子和分母各取自哪一列，缺数据的月份注明缺失。"
+    },
+    {
+      "id": "sharpen",
+      "name": "区分事实与推测",
+      "source_id": "S6",
+      "find": "show the result is right",
+      "apply": "分析或排障的结论需要依据时，指出能独立核对的证据，区分事实和待验证判断。只看日志就定位到具体日志行。",
+      "limit": "用户禁止推断时不列猜想。别把相关性写成因果关系。",
+      "example": "给每个判断附对应的日志行。没有证据的地方保留为未知，不推断故障原因。"
+    },
+    {
+      "id": "reframe",
+      "name": "把感觉说具体",
+      "source_id": "S9",
+      "find": "learn new words",
+      "apply": "遇到「高级一点」等主观要求，挑最贴近目的的专业词，把感受改成能观察的层级、留白、对比度或交互反馈。",
+      "limit": "不要堆术语，不替用户决定审美。指定颜色、文案或位置时照要求写。",
+      "example": "让读者先看到应付金额，再看到优惠明细。用字号和留白拉开层级，保持按钮颜色不变。"
+    },
+    {
+      "id": "subtract",
+      "name": "先保留，再删减",
+      "source_id": "S2",
+      "find": "without breaking anything",
+      "apply": "精简文字、界面或剪短媒体时，先界定不能丢的内容和功能，再删重复、停顿或干扰。保留指定时长和删除范围。",
+      "limit": "从精简代码迁移到剪辑是本项目的用法。不要擅定删减比例、变速或改字幕。",
+      "example": "保住受访者的结论和支撑它的例子，先剪去重复铺垫与长停顿，保持语意连贯。"
+    },
+    {
+      "id": "goalOutcome",
+      "name": "把交付和验收说清楚",
+      "source_id": "S1",
+      "find": "a way to check it",
+      "apply": "没有更合适的方法且目标可辨时，只补能让任务落地的交付结果或核对方式。",
+      "limit": "不猜业务指标、偏好或未给的事实。无实质收益就原样返回。",
+      "example": "把展会准备事项整理成清单，每一项写清做到什么程度才算完成。"
+    }
+  ],
+  "further_reading": [
+    {
+      "publisher": "Latent Space",
+      "topic": "为什么先让 AI 复述一遍？",
+      "at": "17:24",
+      "url": "https://www.youtube.com/watch?v=wyM8cSv85hk&t=1044s",
+      "secondary": "https://poteto.fyi/interviews/why-ai-agents-are-turning-into-bots-lauren-tan-and-matt-palmer/",
+      "related": "restate",
+      "guide": "听 Lauren Tan 谈怎样发现 AI 理解错了目标。试着把「回一下邮件」改成先复述沟通目的，再起草。"
+    },
+    {
+      "publisher": "Matt Pocock",
+      "topic": "专业经验怎样变成清楚的需求？",
+      "at": "06:47",
+      "url": "https://www.youtube.com/watch?v=MN9dGgmLyso&t=407s",
+      "secondary": "https://poteto.fyi/interviews/live-poteto-creator-of-pstack-on-shipping-1-000s-of-prs-a-month-at-space/",
+      "related": "reframe",
+      "guide": "留意表达意图和领域经验的关系。试着把「感觉不对」换成一个用户能观察到的变化。"
+    },
+    {
+      "publisher": "Perfology · 演讲",
+      "topic": "怎样知道改动真的有用？",
+      "at": "05:56",
+      "url": "https://www.youtube.com/watch?v=7jeWwLvx0F0&t=356s",
+      "secondary": "https://poteto.fyi/interviews/how-a-spacex-ai-engineer-builds-a-team-of-ai-agents/",
+      "related": "prove",
+      "guide": "听验证环节如何接触真实产物。想一想，自己要看到哪一次操作成功，才愿意接受这次改动。"
+    }
+  ]
+}

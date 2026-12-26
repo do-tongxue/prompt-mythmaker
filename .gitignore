@@ -1,0 +1,27 @@
+# macOS 和本机构建产物
+.DS_Store
+*.app/
+*.app.backup/
+*.dSYM/
+.build/
+DerivedData/
+xcuserdata/
+*.xcuserstate
+
+# 本地配置与签名文件
+.env
+.env.*
+!.env.example
+*.p12
+*.p8
+*.pem
+*.key
+
+# 设计草稿、参考素材与分发工作文件
+/UI动效预览/
+/UI预览-*/
+/*-动效预览.gif
+/土豆图案/
+/竞品参考图/
+/制作/
+/提示词神话器-复现包.zip
