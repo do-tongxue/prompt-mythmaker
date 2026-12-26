@@ -4,7 +4,7 @@ cd "$(dirname "$0")"
 stage="$(mktemp -d "$TMPDIR/pixel-potato.XXXXXX")"
 trap 'rm -rf "$stage"' EXIT
 cache="$TMPDIR/pixel-potato-swift-modules"
-app="提示词神话器.app"
+app="（土豆姐版）提示词翻译器.app"
 out="$stage/$app/Contents"
 mkdir -p "$out/MacOS" "$out/Resources"
 cp Info.plist "$out/"

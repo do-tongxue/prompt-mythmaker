@@ -10,6 +10,7 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate, NSTextViewDe
         withExtendedLifetime(delegate) { app.run() }
     }
 
+    private let appName = Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String ?? "（土豆姐版）提示词翻译器"
     private static let compactHeight: CGFloat = 89
     private let window = NSWindow(contentRect: NSRect(x:0, y:0, width:728, height:App.compactHeight),
         styleMask:[.titled,.closable,.miniaturizable,.fullSizeContentView,.resizable], backing:.buffered, defer:false)
@@ -50,7 +51,7 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate, NSTextViewDe
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.appearance = NSAppearance(named: .darkAqua)
         createMenu()
-        window.title = "提示词神话器"
+        window.title = appName
         window.titlebarAppearsTransparent = true
         window.titleVisibility = .hidden
         window.titlebarSeparatorStyle = .none
@@ -161,11 +162,11 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate, NSTextViewDe
             item.target = target
             item.keyEquivalentModifierMask = modifiers
         }
-        let main = submenu("提示词神话器")
-        action(main,"关于提示词神话器",#selector(NSApplication.orderFrontStandardAboutPanel(_:)))
+        let main = submenu(appName)
+        action(main,"关于\(appName)",#selector(NSApplication.orderFrontStandardAboutPanel(_:)))
         main.addItem(.separator())
-        action(main,"隐藏提示词神话器",#selector(NSApplication.hide(_:)),"h")
-        action(main,"退出提示词神话器",#selector(NSApplication.terminate(_:)),"q")
+        action(main,"隐藏\(appName)",#selector(NSApplication.hide(_:)),"h")
+        action(main,"退出\(appName)",#selector(NSApplication.terminate(_:)),"q")
         let work = submenu("提示词")
         action(work,"清空输入",#selector(reset),"n",target:self)
         action(work,"改写或取消",#selector(run),"\r",target:self)

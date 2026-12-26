@@ -1,11 +1,11 @@
-# 提示词神话器
+# （土豆姐版）提示词翻译器
 
 把口述或打字输入的需求改写成可以直接发给 AI 的提示词。工具只改写文字，不会执行提示词里的任务。
 
 ## 快速上手
 
-- **直接用提示词**　复制 [改写器](提示词神话器-复现包/01-改写器.md) 全文发给一个新的 AI 对话，等它回复后再发送原话。更多示例见 [复现包](提示词神话器-复现包/)。
-- **使用 Mac 应用**　在装有 Xcode Command Line Tools 的 Apple Silicon Mac（macOS 13 或更高版本）上下载并解压仓库，或用 Git 克隆。进入项目根目录，执行 `bash build.sh`，再双击生成的 **提示词神话器.app**。默认在本机改写，无需启动服务器。
+- **直接用提示词**　复制 [改写器](（土豆姐版）提示词翻译器-复现包/01-改写器.md) 全文发给一个新的 AI 对话，等它回复后再发送原话。更多示例见 [复现包](（土豆姐版）提示词翻译器-复现包/)。
+- **使用 Mac 应用**　在装有 Xcode Command Line Tools 的 Apple Silicon Mac（macOS 13 或更高版本）上下载并解压仓库，或用 Git 克隆。进入项目根目录，执行 `bash build.sh`，再双击生成的 **（土豆姐版）提示词翻译器.app**。默认在本机改写，无需启动服务器。
 
 ## 开始使用
 
@@ -43,7 +43,7 @@
 ```sh
 xcrun swiftc Translation.swift OfflineTranslator.swift Tests/TranslationTests.swift -o "$TMPDIR/potato-check"
 "$TMPDIR/potato-check"
-codesign --verify --deep --strict 提示词神话器.app
+codesign --verify --deep --strict （土豆姐版）提示词翻译器.app
 ```
 
 `Tests/LiveTest.swift` 为独立联网测试，显式运行时会提交一条自编例句。

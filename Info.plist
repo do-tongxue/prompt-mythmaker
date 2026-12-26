@@ -4,8 +4,8 @@
     <key>CFBundleIdentifier</key><string>local.pixelpotato.prompt</string>
     <key>CFBundleDevelopmentRegion</key><string>zh_CN</string>
     <key>CFBundleExecutable</key><string>PixelPotato</string>
-    <key>CFBundleDisplayName</key><string>提示词神话器</string>
-    <key>CFBundleName</key><string>提示词神话器</string>
+    <key>CFBundleDisplayName</key><string>（土豆姐版）提示词翻译器</string>
+    <key>CFBundleName</key><string>（土豆姐版）提示词翻译器</string>
     <key>CFBundleIconFile</key><string>AppIcon</string>
     <key>CFBundlePackageType</key><string>APPL</string>
     <key>CFBundleVersion</key><string>8</string>
