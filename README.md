@@ -47,3 +47,9 @@ codesign --verify --deep --strict （土豆姐版）提示词翻译器.app
 ```
 
 `Tests/LiveTest.swift` 为独立联网测试，显式运行时会提交一条自编例句。
+
+## 支持项目
+
+如果这个工具帮你省了时间，欢迎用微信扫码请我喝杯咖啡。支持完全自愿。
+
+<img src="assets/wechat-pay.jpg" alt="微信支付收款码，收款人 do同学" width="320">
