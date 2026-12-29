@@ -22,6 +22,16 @@ struct Translation: Codable {
         self.disposition = disposition
     }
 
+    private(set) var pending: String?
+    func addingPending(_ items: [String]) -> Translation {
+        guard !items.isEmpty else { return self }
+        let note = "\n\n待确认：" + items.joined(separator: "；")
+        var result = Translation(title: title, body: body + note, referenceIDs: referenceIDs,
+                                 referenceApplications: referenceApplications)
+        result.pending = note
+        return result
+    }
+
     var prompt: String { body }
     static let unavailable = Translation(title: "", body: "", referenceIDs: [])
 
@@ -38,6 +48,9 @@ struct Translation: Codable {
         if disposition == .clarification {
             guard referenceIDs.isEmpty, body.last == "？" || body.last == "?",
                   RewritePolicy.clauses(body, sentencesOnly: true).count == 1 else { return false }
+        }
+        if let pending, body.hasSuffix(pending) {
+            return RewritePolicy.accepts(source: source, output: String(body.dropLast(pending.count)))
         }
         return RewritePolicy.accepts(source: source, output: body)
     }

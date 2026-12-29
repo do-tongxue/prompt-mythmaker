@@ -25,6 +25,14 @@ public sealed class Translation(
     public IReadOnlyDictionary<string, string>? ReferenceApplications { get; } = referenceApplications;
     public Disposition Disposition { get; } = disposition;
     public string Prompt => Body;
+    private string? Pending { get; init; }
+
+    internal Translation AddingPending(List<string> items)
+    {
+        if (items.Count == 0) return this;
+        var note = "\n\n待确认：" + string.Join("；", items);
+        return new Translation(Title, Body + note, ReferenceIds, ReferenceApplications) { Pending = note };
+    }
 
     public static Translation Unavailable { get; } = new("", "", [], disposition: Disposition.Unavailable);
 
@@ -47,7 +55,7 @@ public sealed class Translation(
              RewritePolicy.Clauses(Body, sentencesOnly: true).Count != 1))
             return false;
 
-        return RewritePolicy.Accepts(input, Body);
+        return RewritePolicy.Accepts(input, Pending is null ? Body : Body[..^Pending.Length]);
     }
 }
 

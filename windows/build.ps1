@@ -8,7 +8,7 @@ $modelName = 'ggml-base-q5_1.bin'
 $modelHash = '422f1ae452ade6f30a004d7e5c6a43195e4433bc370bf23fac9cc591f01a8898'
 $modelUrl = 'https://huggingface.co/ggerganov/whisper.cpp/resolve/c521a4b02f422512d734391fdf08bb08c0862f68/ggml-base-q5_1.bin'
 $modelMirror = $modelUrl -replace '^https://huggingface\.co/', 'https://hf-mirror.com/'
-$artifactName = 'PromptMythmaker-0.5.1-win-x64.zip'
+$artifactName = 'PromptMythmaker-0.5.2-win-x64.zip'
 $temp = Join-Path ([System.IO.Path]::GetTempPath()) ('prompt-mythmaker-build-' + [Guid]::NewGuid().ToString('N'))
 $publish = Join-Path $temp 'publish'
 $dist = Join-Path $root 'dist'
@@ -33,7 +33,7 @@ try {
     }
 
     & dotnet run --project (Join-Path $root 'Tests/PromptMythmaker.Tests.csproj') -c Release
-    if ($LASTEXITCODE -ne 0) { throw 'Mac 0.5.1 parity or Codex validation failed.' }
+    if ($LASTEXITCODE -ne 0) { throw 'Mac 0.5.2 parity or Codex validation failed.' }
 
     & dotnet publish (Join-Path $root 'App/PromptMythmaker.App.csproj') -c Release -r win-x64 --self-contained true -p:DebugType=None -o $publish
     if ($LASTEXITCODE -ne 0) { throw 'Windows publish failed.' }

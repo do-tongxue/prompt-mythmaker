@@ -553,27 +553,44 @@ enum OfflineTranslator {
         return Translation(title: speed ? "挑战性能上限" : "预防闪退", body: body, referenceIDs: ids, referenceApplications: notes)
     }
 
-    private static func independentTasks(in source: String) -> Translation? {
-        let connector = #"(?:顺便|另外|还有一件事|还有就是|再帮我)[：:\s]*(?:帮我|麻烦你|请)?((?:把|将|回复|答复|写|做|准备|整理|对比|核对|策划|规划|制作|修复|调整|修改).+)"#
+    private static func independentTasks(in source: String, commas: Bool = false) -> Translation? {
+        let connector = #"(?:顺便|另外|还有一件事|还有就是|再帮我|然后|接着|同时|并且|最后|其次|再(?=写|做|帮|把|设计|开发|整理|分析|生成|回复|检查|优化|修复|列|给|准备)|以及)[：:\s]*(?:帮我|麻烦你|请)?"#
+        let number = #"(?:[0-9]{1,2}(?:[、）)]|[.](?![0-9]))|第[一二三四五六七八九十]+[项点步]?[、：:])\s*"#
+        let action = #"^(?:先做|先写|先把|先帮我|把|将|回复|回一下|答复|写|做|准备|整理|对比|核对|策划|规划|制作|修复|调整|修改|设计|开发|搭建|生成|创建|分析|检查|排查|优化|总结|提炼|列出|翻译|剪辑|剪短|精简|导出|润色|拟定|画|起草|处理|改写|提取|制定|编写|完成|计算|统计|输出|给我写|给我做).+"#
         var groups: [[String]] = []
-        for clause in RewritePolicy.clauses(source) {
-            if groups.isEmpty {
-                groups.append([clause])
-            } else if let separate = clause.rewrite([(connector, "$1")]) {
-                groups.append([separate])
-            } else {
-                groups[groups.count - 1].append(clause)
+        var hasAction = false
+        for sentence in RewritePolicy.clauses(source, sentencesOnly: true) {
+            for (index, clause) in RewritePolicy.clauses(sentence).enumerated() {
+                let numbered = clause.matches("^" + number)
+                let plain = clause.replacing("^" + number, "").trimmed
+                let linked = plain.matches("^" + connector + ".+")
+                let part = linked ? plain.replacing("^" + connector, "").trimmed : plain
+                let core = RewritePolicy.stripSpeech(part)
+                let starts = core.matches(action)
+                let separate = numbered || (linked && (starts || plain.matches("^(?:另外|顺便|再帮我|还有一件事)"))) || (hasAction && starts && (index == 0 || commas))
+                if groups.isEmpty || (separate && !core.matches(#"^(?:不要|别|不许|不能|不改|不动|不对|改口|保持|保留|只|必须|确保|禁止|限制|最多|至少|字数|总预算|预算|主题|要求|用来|目的是|说错了|我是说|而是|算了|改成这样)"#)) {
+                    groups.append([part.isEmpty ? clause : part])
+                    hasAction = starts
+                } else {
+                    groups[groups.count - 1].append(clause)
+                    hasAction = hasAction || starts
+                }
             }
         }
         guard groups.count > 1 else { return nil }
-
-        let pieces = groups.map { translate($0.joined(separator: "，")) }
-        guard pieces.allSatisfy({ !$0.body.isEmpty && $0.disposition != .unchanged }) else { return .unavailable }
-        if let question = pieces.first(where: { $0.disposition == .clarification }) { return question }
         var paragraphs: [String] = []
+        var pending: [String] = []
         var ids: [String] = []
         var applications: [String: String] = [:]
-        for piece in pieces {
+        for (i, group) in groups.enumerated() {
+            let rawTask = group.joined(separator: "，")
+            let task = i == 0 ? rawTask.replacing("^先(?=帮我|设计|做|写|把|开发)", "") : rawTask
+            let piece = translate(task)
+            if piece.disposition != .rewritten || !piece.isValid(for: task) {
+                let question = piece.disposition == .clarification ? piece.body : "希望得到什么具体结果？"
+                pending.append("「\(task)」\(question)")
+                continue
+            }
             for paragraph in piece.body.components(separatedBy: "\n\n") where !paragraphs.contains(paragraph) {
                 paragraphs.append(paragraph)
             }
@@ -582,9 +599,12 @@ enum OfflineTranslator {
                 applications[id] = piece.referenceApplications?[id]
             }
         }
+        guard !paragraphs.isEmpty else {
+            return Translation(title: "需要补充", body: "请先说明各项任务分别需要交付什么结果？", referenceIDs: [], disposition: .clarification)
+        }
         let body = paragraphs.joined(separator: "\n\n")
         guard RewritePolicy.accepts(source: source, output: body) else { return .unavailable }
-        return Translation(title: "整理多项任务", body: body, referenceIDs: ids, referenceApplications: applications)
+        return Translation(title: "整理多项任务", body: body, referenceIDs: ids, referenceApplications: applications).addingPending(pending)
     }
 
     static func translate(_ input: String) -> Translation {
@@ -614,6 +634,8 @@ enum OfflineTranslator {
             if output.isValid(for: original) { return output }
         }
         if valid { return candidate }
+        if !match.literal, let split = independentTasks(in: original, commas: true),
+           split.isValid(for: original) { return split }
         // Never drop a second task or reinterpret a literal transformation.
         guard !match.literal, !match.direct, brief.tasks.count == 1,
               let task = brief.tasks.first else { return .unchanged(input) }

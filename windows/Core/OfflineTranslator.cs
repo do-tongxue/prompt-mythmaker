@@ -46,6 +46,8 @@ public static class OfflineTranslator
         }
 
         if (valid) return candidate;
+        if (!match.Literal && IndependentTasks(original, commas: true) is { } split && split.IsValidFor(original))
+            return split;
         if (match.Literal || match.Direct || brief.Tasks.Count != 1)
             return Translation.Unchanged(input);
         var task = brief.Tasks[0];
@@ -105,34 +107,54 @@ public static class OfflineTranslator
         return new Translation(speed ? "挑战性能上限" : "预防闪退", body, ids, notes);
     }
 
-    private static Translation? IndependentTasks(string source)
+    private static Translation? IndependentTasks(string source, bool commas = false)
     {
-        const string connector = """(?:顺便|另外|还有一件事|还有就是|再帮我)[：:\s]*(?:帮我|麻烦你|请)?((?:把|将|回复|答复|写|做|准备|整理|对比|核对|策划|规划|制作|修复|调整|修改).+)""";
+        const string connector = """(?:顺便|另外|还有一件事|还有就是|再帮我|然后|接着|同时|并且|最后|其次|再(?=写|做|帮|把|设计|开发|整理|分析|生成|回复|检查|优化|修复|列|给|准备)|以及)[：:\s]*(?:帮我|麻烦你|请)?""";
+        const string number = """(?:[0-9]{1,2}(?:[、）)]|[.](?![0-9]))|第[一二三四五六七八九十]+[项点步]?[、：:])\s*""";
+        const string action = """^(?:先做|先写|先把|先帮我|把|将|回复|回一下|答复|写|做|准备|整理|对比|核对|策划|规划|制作|修复|调整|修改|设计|开发|搭建|生成|创建|分析|检查|排查|优化|总结|提炼|列出|翻译|剪辑|剪短|精简|导出|润色|拟定|画|起草|处理|改写|提取|制定|编写|完成|计算|统计|输出|给我写|给我做).+""";
         var groups = new List<List<string>>();
-        foreach (var clause in RewritePolicy.Clauses(source))
+        bool hasAction = false;
+        foreach (var sentence in RewritePolicy.Clauses(source, sentencesOnly: true))
         {
-            if (groups.Count == 0)
-                groups.Add([clause]);
-            else if (clause.Rewrite((connector, "$1")) is { } separate)
-                groups.Add([separate]);
-            else
-                groups[^1].Add(clause);
+            int index = 0;
+            foreach (var clause in RewritePolicy.Clauses(sentence))
+            {
+                bool numbered = clause.Matches("^" + number);
+                var plain = clause.Replacing("^" + number, "").Trim();
+                bool linked = plain.Matches("^" + connector + ".+");
+                var part = linked ? plain.Replacing("^" + connector, "").Trim() : plain;
+                var core = RewritePolicy.StripSpeech(part);
+                bool starts = core.Matches(action);
+                bool separate = numbered || (linked && (starts || plain.Matches("^(?:另外|顺便|再帮我|还有一件事)"))) || (hasAction && starts && (index == 0 || commas));
+                if (groups.Count == 0 || (separate && !core.Matches("^(?:不要|别|不许|不能|不改|不动|不对|改口|保持|保留|只|必须|确保|禁止|限制|最多|至少|字数|总预算|预算|主题|要求|用来|目的是|说错了|我是说|而是|算了|改成这样)")))
+                {
+                    groups.Add([part.Length == 0 ? clause : part]);
+                    hasAction = starts;
+                }
+                else
+                {
+                    groups[^1].Add(clause);
+                    hasAction |= starts;
+                }
+                index++;
+            }
         }
-
-        if (groups.Count <= 1)
-            return null;
-
-        var pieces = groups.Select(group => Translate(string.Join("，", group))).ToArray();
-        if (pieces.Any(piece => piece.Body.Length == 0 || piece.Disposition == Disposition.Unchanged))
-            return Translation.Unavailable;
-        if (pieces.FirstOrDefault(piece => piece.Disposition == Disposition.Clarification) is { } question)
-            return question;
-
+        if (groups.Count <= 1) return null;
         var paragraphs = new List<string>();
+        var pending = new List<string>();
         var ids = new List<string>();
         var applications = new Dictionary<string, string>();
-        foreach (var piece in pieces)
+        foreach (var group in groups)
         {
+            var rawTask = string.Join("，", group);
+            var task = group == groups[0] ? rawTask.Replacing("^先(?=帮我|设计|做|写|把|开发)", "") : rawTask;
+            var piece = Translate(task);
+            if (piece.Disposition != Disposition.Rewritten || !piece.IsValidFor(task))
+            {
+                var question = piece.Disposition == Disposition.Clarification ? piece.Body : "希望得到什么具体结果？";
+                pending.Add($"「{task}」{question}");
+                continue;
+            }
             foreach (var paragraph in piece.Body.Split("\n\n"))
             {
                 if (!paragraphs.Contains(paragraph))
@@ -148,9 +170,11 @@ public static class OfflineTranslator
             }
         }
 
+        if (paragraphs.Count == 0)
+            return new Translation("需要补充", "请先说明各项任务分别需要交付什么结果？", [], disposition: Disposition.Clarification);
         string body = string.Join("\n\n", paragraphs);
         return RewritePolicy.Accepts(source, body)
-            ? new Translation("整理多项任务", body, ids, applications)
+            ? new Translation("整理多项任务", body, ids, applications).AddingPending(pending)
             : Translation.Unavailable;
     }
 

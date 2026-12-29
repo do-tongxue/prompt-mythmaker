@@ -7,6 +7,20 @@ import Foundation
             let result = OfflineTranslator.translate(request)
             precondition(result.disposition == .rewritten && result.isValid(for: request), request)
         }
+        let multi: [(String, [String])] = [
+            ("帮我设计一个logo，别用红色。帮我做一个记账软件", ["logo", "不得用红色", "记账软件"]),
+            ("1. 帮我做个汇报 PPT\n2. 做一份清单\n3. 把保存按钮改成蓝色", ["PPT", "保存按钮", "蓝色", "待确认", "清单要用来核对什么"]),
+            ("帮我回复这条私信，另外火星排班流程还得弄一弄", ["私信", "待确认", "火星排班流程还得弄一弄"]),
+            ("帮我设计一个logo，做一个记账软件", ["视觉设计", "记账软件"]),
+            ("帮我写一篇小红书文案，然后做一个记账软件", ["小红书", "记账软件"]),
+            ("把标题改为「做一份清单，另外写邮件」，再把按钮改成绿色", ["「做一份清单，另外写邮件」", "绿色"]),
+            ("先帮我设计一个logo，再帮我做一个记账软件", ["视觉设计", "记账软件"])
+        ]
+        for (request, phrases) in multi {
+            let result = OfflineTranslator.translate(request)
+            precondition(result.disposition == .rewritten && result.isValid(for: request), request)
+            precondition(phrases.allSatisfy { result.body.contains($0) }, result.body)
+        }
         let report = "bug 修复\n请检查一下第一版的翻译器，有用户反馈发什么返回什么，检查下是什么问题？"
         let bug = OfflineTranslator.translate(report)
         precondition(bug.disposition == .rewritten && bug.isValid(for: report))

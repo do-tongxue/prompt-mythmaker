@@ -8,6 +8,21 @@ foreach (var request in new[] { "帮我设计一个logo", "我想做一个记账
     var result = OfflineTranslator.Translate(request);
     Require(result.Disposition == Disposition.Rewritten && result.IsValidFor(request), request);
 }
+(string Request, string[] Phrases)[] multi = [
+    ("帮我设计一个logo，别用红色。帮我做一个记账软件", ["logo", "不得用红色", "记账软件"]),
+    ("1. 帮我做个汇报 PPT\n2. 做一份清单\n3. 把保存按钮改成蓝色", ["PPT", "保存按钮", "蓝色", "待确认", "清单要用来核对什么"]),
+    ("帮我回复这条私信，另外火星排班流程还得弄一弄", ["私信", "待确认", "火星排班流程还得弄一弄"]),
+    ("帮我设计一个logo，做一个记账软件", ["视觉设计", "记账软件"]),
+    ("帮我写一篇小红书文案，然后做一个记账软件", ["小红书", "记账软件"]),
+    ("把标题改为「做一份清单，另外写邮件」，再把按钮改成绿色", ["「做一份清单，另外写邮件」", "绿色"]),
+    ("先帮我设计一个logo，再帮我做一个记账软件", ["视觉设计", "记账软件"])
+];
+foreach (var (request, phrases) in multi)
+{
+    var result = OfflineTranslator.Translate(request);
+    Require(result.Disposition == Disposition.Rewritten && result.IsValidFor(request) &&
+        phrases.All(word => result.Body.Contains(word)), request + " -> " + result.Body);
+}
 var report = "bug 修复\n请检查一下第一版的翻译器，有用户反馈发什么返回什么，检查下是什么问题？";
 var bug = OfflineTranslator.Translate(report);
 Require(bug.Disposition == Disposition.Rewritten && bug.IsValidFor(report) &&
@@ -42,7 +57,7 @@ foreach (var row in fixture.RootElement.EnumerateArray())
 }
 Require(errors.Count == 0, $"{errors.Count} Mac parity failures:\n{string.Join("\n", errors)}");
 Require(ReferenceLibrary.All.Select(reference => reference.Id).Distinct().Count() == 13, "Expected 13 unique methods.");
-Console.WriteLine($"Mac 0.5.1 parity: {fixture.RootElement.GetArrayLength()} inputs verified.");
+Console.WriteLine($"Mac 0.5.2 parity: {fixture.RootElement.GetArrayLength()} inputs verified.");
 
 const string response = """
     {"disposition":"rewritten","title":"核对报告数字","body":"逐项核对报告里的每个数字并标注来源。","references":[{"id":"raw","excerpt":"标注来源","application":"让数字能追溯。"}]}

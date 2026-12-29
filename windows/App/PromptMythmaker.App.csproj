@@ -8,9 +8,9 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>PixelPotato</AssemblyName>
     <RootNamespace>PromptMythmaker.App</RootNamespace>
-    <Version>0.5.1</Version>
-    <FileVersion>0.5.1.1</FileVersion>
-    <InformationalVersion>0.5.1-win.2</InformationalVersion>
+    <Version>0.5.2</Version>
+    <FileVersion>0.5.2.1</FileVersion>
+    <InformationalVersion>0.5.2-win.2</InformationalVersion>
     <Product>（土豆姐版）提示词翻译器</Product>
     <ApplicationIcon>AppIcon.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>

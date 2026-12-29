@@ -32,6 +32,6 @@
 .\windows\build.ps1
 ~~~
 
-构建脚本会执行和 Mac 0.5.1 的对照测试，发布到 **windows/dist/PromptMythmaker-0.5.1-win-x64.zip**。脚本会下载并校验听写模型。如果已有该文件，可以传入 **-ModelPath**。
+构建脚本会执行和 Mac 0.5.2 的对照测试，发布到 **windows/dist/PromptMythmaker-0.5.2-win-x64.zip**。脚本会下载并校验听写模型。如果已有该文件，可以传入 **-ModelPath**。
 
 可单独执行 **dotnet run --project windows/Tests -c Release**。测试夹具来自 GitHub Mac 版提交 d737f97，包含标题、正文、处理方式和引用。在 Windows 电脑上启动时，可检查中文输入法、剪贴板、窗口置顶和缩放、断网录音、已登录的 Codex 调用和超时回退。
