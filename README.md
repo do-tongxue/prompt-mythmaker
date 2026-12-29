@@ -1,22 +1,22 @@
 # （土豆姐版）提示词翻译器
 
-把口述或打字输入的需求改写成可以直接发给 AI 的提示词。工具只改写文字，不会执行提示词里的任务。默认在本地处理，也可以[连接自己的 AI 助手](#怎么用联网翻译)。
+把口述或打字输入的需求改写成可以直接发给 AI 的提示词。工具只改写文字，不会执行提示词里的任务。默认在本地处理，也可以[用自己的 AI 助手联网翻译](#怎么用联网翻译)。
 
 ## 下载桌面版
 
 | 选择你的电脑 | 直接下载 | 下载后怎么打开 |
 | --- | --- | --- |
-| **Windows 11** · x64 | **[下载 Windows 语音修复版](https://github.com/do-tongxue/prompt-mythmaker/releases/download/v0.5.0/PromptMythmaker-0.5.0-win-x64-voice-fix.zip)** · 119.3 MB | 右键点击 ZIP →「全部解压」→ 双击 `PixelPotato.exe` |
-| **Mac** · Apple 芯片，macOS 13 或更新版本 | **[下载 Mac 版](https://github.com/do-tongxue/prompt-mythmaker/releases/download/v0.5.0/PromptMythmaker-0.5.0-mac-arm64.zip)** · 3.4 MB | 双击 ZIP 解压 → 打开「（土豆姐版）提示词翻译器.app」 |
+| **Windows 11** · x64 | **[下载 Windows 版](https://github.com/do-tongxue/prompt-mythmaker/releases/latest/download/PromptMythmaker-win-x64.zip)** · 121.3 MiB | 右键点击 ZIP →「全部解压」→ 双击 `PixelPotato.exe` |
+| **Mac** · Apple 芯片，macOS 13 或更新版本 | **[下载 Mac 版](https://github.com/do-tongxue/prompt-mythmaker/releases/latest/download/PromptMythmaker-mac-arm64.zip)** · 3.3 MiB | 双击 ZIP 解压 → 打开「（土豆姐版）提示词翻译器.app」 |
 
-**从旧版 Windows 更新**　退出旧版，把 `voice-fix.zip` 结尾的压缩包完整解压到新文件夹，保留 `models` 和 `runtimes`，再运行新版 `PixelPotato.exe`。修复版已自带听写所需的原生库。
+**从旧版更新**　先退出正在运行的翻译器。Windows 请把新包完整解压到新文件夹，保留 `models` 和 `runtimes`。Mac 请打开新解压的应用。如果看不到「联网」入口，请确认打开的是刚下载的应用。
 
 **不确定选哪个？**
 
 - **Windows**　任务栏有四格窗口形的「开始」按钮。按 **Win + I**，在「系统 → 系统信息」中找到「系统类型」，确认处理器为 x64。
 - **Mac**　屏幕左上角有苹果标志。点「关于本机」，如果「芯片」写着 Apple M 系列，就选 Mac 版。此包不支持 Intel Mac。
 
-只需下载对应的一份 ZIP。[发布页](https://github.com/do-tongxue/prompt-mythmaker/releases/tag/v0.5.0) 中的 Source code 和绿色 Code 菜单里的 Download ZIP 都是源码。Windows 包含离线听写模型和运行库，请保留整个解压文件夹。Windows 版未签名，Mac 版使用本机临时签名，未经 Apple 公证。
+只需下载对应的一份 ZIP。[发布页](https://github.com/do-tongxue/prompt-mythmaker/releases/latest) 中的 Source code 和绿色 Code 菜单里的 Download ZIP 都是源码。Windows 版未签名，Mac 版使用本机临时签名，未经 Apple 公证。
 
 **不想安装或使用其他设备？** 复制 [改写器](（土豆姐版）提示词翻译器-复现包/01-改写器.md) 全文发给一个新的 AI 对话，等它回复后再发送原话。更多示例见 [复现包](（土豆姐版）提示词翻译器-复现包/)。
 
@@ -28,11 +28,11 @@
 
 ## 怎么用联网翻译
 
-**启动时默认用本地规则，断网也能改写。** 需求比较复杂，或本地结果不够贴切时，可以让自己的 AI 助手来改写。请使用带有「复制配置提示词」入口的桌面版。
+**启动时默认用本地规则，断网也能改写。** 需求比较复杂，或本地结果不够贴切时，可以让自己的 AI 助手来改写。
 
-1. **切换到「联网」**。Mac 在输入框右侧点「联网」。Windows 点右上角「本地 ▾」，再选「联网」。
-2. **第一次连接**。能直接选中「联网」就跳到下一步。如果出现下图，点「复制配置提示词」，粘贴给能操作这台电脑的 AI 助手，让它连接自己的命令行工具（CLI）。需要登录时，在官方客户端登录自己的账号。配好后回到翻译器，再点一次「联网」即可。
-3. **提交原话**。按回车或点土豆，等改写完成后复制结果。联网最多等 90 秒，期间可以取消。连接失败时会自动用本地规则改写，并在结果旁提示。
+1. **切换到「联网」**　Mac 在输入框右侧点「联网」。Windows 点右上角「本地 ▾」，再选「联网」。
+2. **第一次连接**　能直接选中「联网」就跳到下一步。如果出现下图，点「复制配置提示词」，粘贴给能操作这台电脑的 AI 助手，让它连接自己的命令行工具（CLI）。需要登录时，在官方客户端登录自己的账号。配好后回到翻译器，再点一次「联网」即可。
+3. **提交原话**　按回车或点土豆，等改写完成后复制结果。联网最多等 90 秒，期间可以取消。连接失败时会自动用本地规则改写，并在结果旁提示。
 
 ![未连接时，点击右侧的「复制配置提示词」](assets/connect-agent.png)
 
