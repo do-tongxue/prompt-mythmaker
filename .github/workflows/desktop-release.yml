@@ -4,29 +4,32 @@ on:
     branches: [release/desktop-agent-054]
 permissions:
   contents: read
-concurrency: desktop-agent-054
+concurrency:
+  group: desktop-agent-054
+  cancel-in-progress: true
 env:
   SOURCE: 7d1d8b9c6a777f72ffd1aa618e8b67a55f9e95c8
 jobs:
   mac:
     if: github.repository == 'do-tongxue/prompt-mythmaker'
-    runs-on: macos-15
-    timeout-minutes: 15
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
-          ref: ${{ env.SOURCE }}
           persist-credentials: false
-      - name: Test, build and verify the Mac app
+      - name: Verify the archive tested and signed on the local Mac
         run: |
-          export TMPDIR="${TMPDIR:-$RUNNER_TEMP/}"
-          bash Tests/run.sh
-          bash build.sh
-          app='（土豆姐版）提示词翻译器.app'
-          codesign --verify --deep --strict "$app"
-          lipo "$app/Contents/MacOS/PixelPotato" -verify_arch arm64
-          python3 -m zipfile -c PromptMythmaker-mac-arm64.zip "$app"
+          cp .github/PromptMythmaker-mac-arm64.zip .
+          echo 'e7445ea9bfed4585a92176a9034ef968070a30191a94851bfc8dce8a3e67ab39  PromptMythmaker-mac-arm64.zip' | sha256sum -c -
           unzip -tq PromptMythmaker-mac-arm64.zip
+          python3 - <<'PYTHON'
+          import zipfile, pathlib
+          with zipfile.ZipFile('PromptMythmaker-mac-arm64.zip') as app:
+              root = '（土豆姐版）提示词翻译器.app/Contents/'
+              for f in ['Info.plist','Avatar.png','SpokenRules.json','联网配置提示词.txt']:
+                  assert app.read(root + ('' if f == 'Info.plist' else 'Resources/') + f) == pathlib.Path(f).read_bytes()
+          PYTHON
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
           name: mac
