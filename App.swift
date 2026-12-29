@@ -288,7 +288,8 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate, NSTextViewDe
         let rendered: NSAttributedString
         if let translation, translation.disposition == .unchanged {
             body.setAccessibilityLabel("返回的原句")
-            rendered = Design.label(translation.prompt, size:17, weight:.regular, color:.glassSecondary)
+            let note = RewritePolicy.shouldReturnOriginal(raw) ? "" : "未找到合适的改写，已保留原句。可补充用途或期望的结果。\n\n"
+            rendered = Design.label(note + translation.prompt, size:17, weight:.regular, color:.glassSecondary)
         } else {
             body.setAccessibilityLabel(translation?.disposition == .clarification ? "需要补充" : "改写后的提示词")
             rendered = Design.formatPrompt(translation?.prompt ?? "", references: translation?.referenceIDs ?? [])

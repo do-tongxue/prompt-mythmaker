@@ -2,6 +2,17 @@ import Foundation
 
 @main enum Checks {
     static func main() {
+        precondition(OfflineTranslator.translate("做一份清单").disposition == .clarification)
+        for request in ["帮我设计一个logo", "我想做一个记账软件", "帮我做一个旅行攻略"] {
+            let result = OfflineTranslator.translate(request)
+            precondition(result.disposition == .rewritten && result.isValid(for: request), request)
+        }
+        let report = "bug 修复\n请检查一下第一版的翻译器，有用户反馈发什么返回什么，检查下是什么问题？"
+        let bug = OfflineTranslator.translate(report)
+        precondition(bug.disposition == .rewritten && bug.isValid(for: report))
+        for word in ["第一版的翻译器", "输出都与原文相同", "复现", "修复根因", "回归测试"] {
+            precondition(bug.body.contains(word))
+        }
         let ids = Set(ReferenceLibrary.ids)
         precondition(ids.count == ReferenceLibrary.all.count)
         for source in ReferenceLibrary.all {
@@ -193,7 +204,7 @@ import Foundation
         check("为下周活动准备一份核对清单",["goalOutcome"],["下周活动","核对清单","怎样算完成"])
         check("把访谈反馈整理成一张对照表",["goalOutcome"],["访谈反馈","对照表","一条原始信息"])
         check("这次要确认展台电源够不够，最后给我一句明确结论，别改设备",["goalOutcome"],["展台电源","用一句话给出明确结论","保持设备不变"])
-        for input in ["早上好", "早上好！🌞", "🙂", "  早上好\n\n   ", "一段普通陈述。\n\n就先这样。", "原样返回：早上好", "做一份清单", "未解析的自由口述xyz", "优化程序，中间这条无法解析xyz"] {
+        for input in ["早上好", "早上好！🌞", "🙂", "  早上好\n\n   ", "一段普通陈述。\n\n就先这样。", "原样返回：早上好", "未解析的自由口述xyz", "优化程序，中间这条无法解析xyz"] {
             let result = OfflineTranslator.translate(input)
             precondition(result.disposition == .unchanged && result.prompt == input, input)
             precondition(result.referenceIDs.isEmpty && result.isValid(for: input), input)

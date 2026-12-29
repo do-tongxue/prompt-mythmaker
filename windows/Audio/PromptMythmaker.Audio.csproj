@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="NAudio.Wasapi" Version="3.4.0" />
+    <PackageReference Include="Whisper.net" Version="1.9.6" />
+    <None Update="Runtime/win-x64/*.dll" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"
+          TargetPath="runtimes/noavx/win-x64/%(Filename)%(Extension)" />
+    <None Update="Runtime/licenses/*" CopyToPublishDirectory="PreserveNewest"
+          TargetPath="licenses/%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

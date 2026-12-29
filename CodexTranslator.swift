@@ -210,7 +210,8 @@ final class CodexTranslator {
                   RewritePolicy.clauses(body, sentencesOnly: true).count == 1,
                   body != title, result.references.isEmpty else { throw Failure.invalidOutput }
             let question = Translation(title: title, body: body, referenceIDs: [], disposition: .clarification)
-            return question.isValid(for: input) ? question : .unchanged(input)
+            guard question.isValid(for: input) else { throw Failure.invalidOutput }
+            return question
         }
         guard !body.isEmpty else { throw Failure.invalidOutput }
         var ids: [String] = []
@@ -226,7 +227,7 @@ final class CodexTranslator {
         }
         let rewrite = Translation(title: title, body: body, referenceIDs: ids,
                                   referenceApplications: applications.isEmpty ? nil : applications)
-        guard rewrite.isValid(for: input) else { return .unchanged(input) }
+        guard rewrite.isValid(for: input) else { throw Failure.invalidOutput }
         guard body != title else { throw Failure.invalidOutput }
         return rewrite
     }

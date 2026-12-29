@@ -1,0 +1,1432 @@
+[
+  {
+    "expected" : {
+      "body" : "把用户卡住的那一步加速 100 倍。\n\n找出哪些工作能整段省掉。用相同输入和环境实测改动前后的完整耗时，核对输出正确，报告实际提速倍数。",
+      "disposition" : "rewritten",
+      "referenceApplications" : {
+        "ambition" : "「把用户卡住的那一步加速 100 倍」\n把模糊的提速愿望改成 100 倍的挑战目标，促使 AI 寻找可以整段省掉的工作。",
+        "benchmark" : "「用相同输入和环境实测改动前后的完整耗时」\n把提速落到用户完成操作的实际耗时，比较改动前后，并汇报实测结果。"
+      },
+      "referenceIDs" : [
+        "ambition",
+        "benchmark"
+      ],
+      "title" : "挑战性能上限"
+    },
+    "input" : "现在这个程序有点卡，我想让它运行速度更快一点"
+  },
+  {
+    "expected" : {
+      "body" : "把用户卡住的那一步加速 100 倍。\n\n找出哪些工作能整段省掉。用相同输入和环境实测改动前后的完整耗时，核对输出正确，报告实际提速倍数。",
+      "disposition" : "rewritten",
+      "referenceApplications" : {
+        "ambition" : "「把用户卡住的那一步加速 100 倍」\n把模糊的提速愿望改成 100 倍的挑战目标，促使 AI 寻找可以整段省掉的工作。",
+        "benchmark" : "「用相同输入和环境实测改动前后的完整耗时」\n把提速落到用户完成操作的实际耗时，比较改动前后，并汇报实测结果。"
+      },
+      "referenceIDs" : [
+        "ambition",
+        "benchmark"
+      ],
+      "title" : "挑战性能上限"
+    },
+    "input" : "这个程序有点卡"
+  },
+  {
+    "expected" : {
+      "body" : "把用户卡住的那一步加速 100 倍。\n\n找出哪些工作能整段省掉。用相同输入和环境实测改动前后的完整耗时，核对输出正确，报告实际提速倍数。",
+      "disposition" : "rewritten",
+      "referenceApplications" : {
+        "ambition" : "「把用户卡住的那一步加速 100 倍」\n把模糊的提速愿望改成 100 倍的挑战目标，促使 AI 寻找可以整段省掉的工作。",
+        "benchmark" : "「用相同输入和环境实测改动前后的完整耗时」\n把提速落到用户完成操作的实际耗时，比较改动前后，并汇报实测结果。"
+      },
+      "referenceIDs" : [
+        "ambition",
+        "benchmark"
+      ],
+      "title" : "挑战性能上限"
+    },
+    "input" : "运行太卡了，提高一下运行速度。"
+  },
+  {
+    "expected" : {
+      "body" : "把用户卡住的那一步加速 100 倍。\n\n找出哪些工作能整段省掉。用相同输入和环境实测改动前后的完整耗时，核对输出正确，报告实际提速倍数。",
+      "disposition" : "rewritten",
+      "referenceApplications" : {
+        "ambition" : "「把用户卡住的那一步加速 100 倍」\n把模糊的提速愿望改成 100 倍的挑战目标，促使 AI 寻找可以整段省掉的工作。",
+        "benchmark" : "「用相同输入和环境实测改动前后的完整耗时」\n把提速落到用户完成操作的实际耗时，比较改动前后，并汇报实测结果。"
+      },
+      "referenceIDs" : [
+        "ambition",
+        "benchmark"
+      ],
+      "title" : "挑战性能上限"
+    },
+    "input" : "嗯，运行太卡了，提高一下运行速度吧。"
+  },
+  {
+    "expected" : {
+      "body" : "把用户卡住的那一步加速 100 倍。\n\n找出哪些工作能整段省掉。用相同输入和环境实测改动前后的完整耗时，核对输出正确，报告实际提速倍数。",
+      "disposition" : "rewritten",
+      "referenceApplications" : {
+        "ambition" : "「把用户卡住的那一步加速 100 倍」\n把模糊的提速愿望改成 100 倍的挑战目标，促使 AI 寻找可以整段省掉的工作。",
+        "benchmark" : "「用相同输入和环境实测改动前后的完整耗时」\n把提速落到用户完成操作的实际耗时，比较改动前后，并汇报实测结果。"
+      },
+      "referenceIDs" : [
+        "ambition",
+        "benchmark"
+      ],
+      "title" : "挑战性能上限"
+    },
+    "input" : "这个软件运行起来实在太卡了，帮我把速度提上去。"
+  },
+  {
+    "expected" : {
+      "body" : "把用户卡住的那一步加速 100 倍。\n\n找出哪些工作能整段省掉。用相同输入和环境实测改动前后的完整耗时，核对输出正确，报告实际提速倍数。",
+      "disposition" : "rewritten",
+      "referenceApplications" : {
+        "ambition" : "「把用户卡住的那一步加速 100 倍」\n把模糊的提速愿望改成 100 倍的挑战目标，促使 AI 寻找可以整段省掉的工作。",
+        "benchmark" : "「用相同输入和环境实测改动前后的完整耗时」\n把提速落到用户完成操作的实际耗时，比较改动前后，并汇报实测结果。"
+      },
+      "referenceIDs" : [
+        "ambition",
+        "benchmark"
+      ],
+      "title" : "挑战性能上限"
+    },
+    "input" : "这个程序运行太卡了，帮我优化一下"
+  },
+  {
+    "expected" : {
+      "body" : "把用户卡住的那一步加速 100 倍。\n\n找出哪些工作能整段省掉。用相同输入和环境实测改动前后的完整耗时，核对输出正确，报告实际提速倍数。",
+      "disposition" : "rewritten",
+      "referenceApplications" : {
+        "ambition" : "「把用户卡住的那一步加速 100 倍」\n把模糊的提速愿望改成 100 倍的挑战目标，促使 AI 寻找可以整段省掉的工作。",
+        "benchmark" : "「用相同输入和环境实测改动前后的完整耗时」\n把提速落到用户完成操作的实际耗时，比较改动前后，并汇报实测结果。"
+      },
+      "referenceIDs" : [
+        "ambition",
+        "benchmark"
+      ],
+      "title" : "挑战性能上限"
+    },
+    "input" : "运行太卡了，提高一下运行速度。运行太卡了，提高一下运行速度。"
+  },
+  {
+    "expected" : {
+      "body" : "把用户卡住的那一步加速 100 倍。\n\n找出哪些工作能整段省掉。用相同输入和环境实测改动前后的完整耗时，核对输出正确，报告实际提速倍数。",
+      "disposition" : "rewritten",
+      "referenceApplications" : {
+        "ambition" : "「把用户卡住的那一步加速 100 倍」\n把模糊的提速愿望改成 100 倍的挑战目标，促使 AI 寻找可以整段省掉的工作。",
+        "benchmark" : "「用相同输入和环境实测改动前后的完整耗时」\n把提速落到用户完成操作的实际耗时，比较改动前后，并汇报实测结果。"
+      },
+      "referenceIDs" : [
+        "ambition",
+        "benchmark"
+      ],
+      "title" : "挑战性能上限"
+    },
+    "input" : "运行太卡了，麻烦你把这个程序运行的速度提一提呗"
+  },
+  {
+    "expected" : {
+      "body" : "以当前最耗时的操作为目标，挑战 100 倍提速。\n\n优先跳过不必要的整段计算。在同一环境用同一输入对比优化前后的总耗时，确认结果一致，再给出实际倍数。",
+      "disposition" : "rewritten",
+      "referenceApplications" : {
+        "ambition" : "「以当前最耗时的操作为目标，挑战 100 倍提速。」\n把「快一点」改成针对用户实际卡顿步骤的 100 倍挑战，鼓励从算法、数据流或重复工作里找数量级的收益。",
+        "benchmark" : "「优先跳过不必要的整段计算。在同一环境用同一输入对比优化前后的总耗时，确认结果一致，再给出实际倍数。」\n把「快一点」落到可比较的耗时上。同一条件多跑几次，用中位数和波动范围判断是否真的变快。"
+      },
+      "referenceIDs" : [
+        "ambition",
+        "benchmark"
+      ],
+      "title" : "挑战性能上限"
+    },
+    "input" : "把用户卡住的那一步加速 100 倍。\n运行太卡了，提高一下运行速度。\n找出哪些工作能整段省掉。用相同输入和环境实测改动前后的完整耗时，核对输出正确，报告实际提速倍数。"
+  },
+  {
+    "expected" : {
+      "body" : "把「导出 WAV」加速 100 倍，保持 API 不变。\n\n找出哪些工作能整段省掉。用相同输入和环境实测改动前后的完整耗时，核对输出正确，报告实际提速倍数。",
+      "disposition" : "rewritten",
+      "referenceApplications" : {
+        "ambition" : "「把「导出 WAV」加速 100 倍」\n把模糊的提速愿望改成 100 倍的挑战目标，促使 AI 寻找可以整段省掉的工作。",
+        "benchmark" : "「用相同输入和环境实测改动前后的完整耗时」\n把提速落到用户完成操作的实际耗时，比较改动前后，并汇报实测结果。"
+      },
+      "referenceIDs" : [
+        "ambition",
+        "benchmark"
+      ],
+      "title" : "挑战性能上限"
+    },
+    "input" : "导出 WAV 时运行太卡了，麻烦提高一下运行速度吧，不能改 API。"
+  },
+  {
+    "expected" : {
+      "body" : "把用户卡住的那一步加速 100 倍，保持 API 不变。\n\n找出哪些工作能整段省掉。用相同输入和环境实测改动前后的完整耗时，核对输出正确，报告实际提速倍数。",
+      "disposition" : "rewritten",
+      "referenceApplications" : {
+        "ambition" : "「把用户卡住的那一步加速 100 倍」\n把模糊的提速愿望改成 100 倍的挑战目标，促使 AI 寻找可以整段省掉的工作。",
+        "benchmark" : "「用相同输入和环境实测改动前后的完整耗时」\n把提速落到用户完成操作的实际耗时，比较改动前后，并汇报实测结果。"
+      },
+      "referenceIDs" : [
+        "ambition",
+        "benchmark"
+      ],
+      "title" : "挑战性能上限"
+    },
+    "input" : "运行太卡了，提高一下运行速度。不能改 API。"
+  },
+  {
+    "expected" : {
+      "body" : "以小幅调整缩短程序运行的耗时，将改动控制在最小范围。\n\n先测用户在这一步实际要等多久，找到主要瓶颈。改完用相同输入和环境复测，核对输出并报告实际耗时。",
+      "disposition" : "rewritten",
+      "referenceApplications" : {
+        "benchmark" : "「改完用相同输入和环境复测」\n把提速落到用户完成操作的实际耗时，比较改动前后，并汇报实测结果。"
+      },
+      "referenceIDs" : [
+        "benchmark"
+      ],
+      "title" : "优化实际耗时"
+    },
+    "input" : "程序运行太慢了，只想快一点就好，别大改。"
+  },
+  {
+    "expected" : {
+      "body" : "把用户卡住的那一步加速 100 倍。\n\n找出哪些工作能整段省掉。用相同输入和环境实测改动前后的完整耗时，核对输出正确，报告实际提速倍数。",
+      "disposition" : "rewritten",
+      "referenceApplications" : {
+        "ambition" : "「把用户卡住的那一步加速 100 倍」\n把模糊的提速愿望改成 100 倍的挑战目标，促使 AI 寻找可以整段省掉的工作。",
+        "benchmark" : "「用相同输入和环境实测改动前后的完整耗时」\n把提速落到用户完成操作的实际耗时，比较改动前后，并汇报实测结果。"
+      },
+      "referenceIDs" : [
+        "ambition",
+        "benchmark"
+      ],
+      "title" : "挑战性能上限"
+    },
+    "input" : "帮我把这个程序的运行速度加快一点。"
+  },
+  {
+    "expected" : {
+      "body" : "让程序的处理速度达到当前的 100倍。\n\n找出哪些工作能整段省掉。用相同输入和环境实测改动前后的完整耗时，核对输出正确，报告实际提速倍数。",
+      "disposition" : "rewritten",
+      "referenceApplications" : {
+        "ambition" : "「找出哪些工作能整段省掉。」\n沿用指定的挑战目标，寻找可以整段省掉的工作。",
+        "benchmark" : "「用相同输入和环境实测改动前后的完整耗时」\n把提速落到用户完成操作的实际耗时，比较改动前后，并汇报实测结果。"
+      },
+      "referenceIDs" : [
+        "ambition",
+        "benchmark"
+      ],
+      "title" : "挑战性能上限"
+    },
+    "input" : "帮我把程序加快100倍"
+  },
+  {
+    "expected" : {
+      "body" : "将程序启动耗时控制在 200 毫秒以内。\n\n先测用户在这一步实际要等多久，找到主要瓶颈。改完用相同输入和环境复测，核对输出并报告实际耗时。",
+      "disposition" : "rewritten",
+      "referenceApplications" : {
+        "benchmark" : "「改完用相同输入和环境复测」\n把提速落到用户完成操作的实际耗时，比较改动前后，并汇报实测结果。"
+      },
+      "referenceIDs" : [
+        "benchmark"
+      ],
+      "title" : "优化实际耗时"
+    },
+    "input" : "把程序启动时间缩短到 200 毫秒"
+  },
+  {
+    "expected" : {
+      "body" : "先评估程序的提速空间，保持代码不变。\n\n说明如何测量完整流程的耗时，怎样判断瓶颈在哪里。按预期收益和改动风险给方案排序，标出还需要实测的判断。",
+      "disposition" : "rewritten",
+      "referenceApplications" : {
+        "benchmark" : "「说明如何测量完整流程的耗时，怎样判断瓶颈在哪里。」\n把「快一点」落到可比较的耗时上。同一条件多跑几次，用中位数和波动范围判断是否真的变快。",
+        "sharpen" : "「标出还需要实测的判断」\n补上能独立核实的判断依据，并说清哪些结论还有待验证。"
+      },
+      "referenceIDs" : [
+        "benchmark",
+        "sharpen"
+      ],
+      "title" : "评估提速空间"
+    },
+    "input" : "先讨论程序可以提速多少，不改代码"
+  },
+  {
+    "expected" : {
+      "body" : "将导出 WAV 耗时从 40 秒压缩至 8 秒，采样率不得降低。\n\n先测用户在这一步实际要等多久，找到主要瓶颈。改完用相同输入和环境复测，核对输出并报告实际耗时。",
+      "disposition" : "rewritten",
+      "referenceApplications" : {
+        "benchmark" : "「改完用相同输入和环境复测」\n把提速落到用户完成操作的实际耗时，比较改动前后，并汇报实测结果。"
+      },
+      "referenceIDs" : [
+        "benchmark"
+      ],
+      "title" : "优化实际耗时"
+    },
+    "input" : "导出 WAV 从 40 秒降到 8 秒，别降采样率。"
+  },
+  {
+    "expected" : {
+      "body" : "让程序的处理速度达到当前的 2 倍，保持 API 不变。\n\n先测用户在这一步实际要等多久，找到主要瓶颈。改完用相同输入和环境复测，核对输出并报告实际耗时。",
+      "disposition" : "rewritten",
+      "referenceApplications" : {
+        "benchmark" : "「改完用相同输入和环境复测」\n把提速落到用户完成操作的实际耗时，比较改动前后，并汇报实测结果。"
+      },
+      "referenceIDs" : [
+        "benchmark"
+      ],
+      "title" : "优化实际耗时"
+    },
+    "input" : "提速 100 倍，不对，2 倍就够，API 不动。"
+  },
+  {
+    "expected" : {
+      "body" : "先评估程序的提速空间。\n\n说明如何测量完整流程的耗时，怎样判断瓶颈在哪里。按预期收益和改动风险给方案排序，标出还需要实测的判断。",
+      "disposition" : "rewritten",
+      "referenceApplications" : {
+        "benchmark" : "「说明如何测量完整流程的耗时，怎样判断瓶颈在哪里。」\n把「快一点」落到可比较的耗时上。同一条件多跑几次，用中位数和波动范围判断是否真的变快。",
+        "sharpen" : "「标出还需要实测的判断」\n补上能独立核实的判断依据，并说清哪些结论还有待验证。"
+      },
+      "referenceIDs" : [
+        "benchmark",
+        "sharpen"
+      ],
+      "title" : "评估提速空间"
+    },
+    "input" : "只评估一下性能"
+  },
+  {
+    "expected" : {
+      "body" : "让这类闪退以后都不再发生。\n\n先复现这次闪退，找出所有会进入同一异常状态的路径，修掉共同根因。用回归测试验证原来的操作在修复前会触发闪退，修复后这些路径都能正常完成。",
+      "disposition" : "rewritten",
+      "referenceApplications" : {
+        "rootCause" : "「找出所有会进入同一异常状态的路径，修掉共同根因」\n查清异常状态最早在哪里产生，以及还有哪些操作会进入同一状态。",
+        "wishPrevent" : "「让这类闪退以后都不再发生」\n把一次闪退升级为防止同一类故障复发，并把触发条件写进可重复运行的回归检查。"
+      },
+      "referenceIDs" : [
+        "wishPrevent",
+        "rootCause"
+      ],
+      "title" : "让闪退不再复发"
+    },
+    "input" : "检查这个闪退"
+  },
+  {
+    "expected" : {
+      "body" : "让这类闪退以后都不再发生。\n\n先复现这次闪退，找出所有会进入同一异常状态的路径，修掉共同根因。用回归测试验证原来的操作在修复前会触发闪退，修复后这些路径都能正常完成。",
+      "disposition" : "rewritten",
+      "referenceApplications" : {
+        "rootCause" : "「找出所有会进入同一异常状态的路径，修掉共同根因」\n查清异常状态最早在哪里产生，以及还有哪些操作会进入同一状态。",
+        "wishPrevent" : "「让这类闪退以后都不再发生」\n把一次闪退升级为防止同一类故障复发，并把触发条件写进可重复运行的回归检查。"
+      },
+      "referenceIDs" : [
+        "wishPrevent",
+        "rootCause"
+      ],
+      "title" : "让闪退不再复发"
+    },
+    "input" : "检查一下这个闪退问题并优化"
+  },
+  {
+    "expected" : {
+      "body" : "让这类闪退以后都不再发生。\n\n先复现这次闪退，找出所有会进入同一异常状态的路径，修掉共同根因。用回归测试验证原来的操作在修复前会触发闪退，修复后这些路径都能正常完成。",
+      "disposition" : "rewritten",
+      "referenceApplications" : {
+        "rootCause" : "「找出所有会进入同一异常状态的路径，修掉共同根因」\n查清异常状态最早在哪里产生，以及还有哪些操作会进入同一状态。",
+        "wishPrevent" : "「让这类闪退以后都不再发生」\n把一次闪退升级为防止同一类故障复发，并把触发条件写进可重复运行的回归检查。"
+      },
+      "referenceIDs" : [
+        "wishPrevent",
+        "rootCause"
+      ],
+      "title" : "让闪退不再复发"
+    },
+    "input" : "这个软件又闪退了，帮我优化一下问题。"
+  },
+  {
+    "expected" : {
+      "body" : "让这类闪退以后都不再发生。\n\n先复现这次闪退，找出所有会进入同一异常状态的路径，修掉共同根因。用回归测试验证原来的操作在修复前会触发闪退，修复后这些路径都能正常完成。",
+      "disposition" : "rewritten",
+      "referenceApplications" : {
+        "rootCause" : "「找出所有会进入同一异常状态的路径，修掉共同根因」\n查清异常状态最早在哪里产生，以及还有哪些操作会进入同一状态。",
+        "wishPrevent" : "「让这类闪退以后都不再发生」\n把一次闪退升级为防止同一类故障复发，并把触发条件写进可重复运行的回归检查。"
+      },
+      "referenceIDs" : [
+        "wishPrevent",
+        "rootCause"
+      ],
+      "title" : "让闪退不再复发"
+    },
+    "input" : "检查一下这个闪退，不要发生这个闪退，就是检查一下这个闪退问题并优化"
+  },
+  {
+    "expected" : {
+      "body" : "修复「导出 WAV」时的闪退，防止同类问题复发。\n\n先复现这次闪退，找出所有会进入同一异常状态的路径，修掉共同根因。用回归测试验证原来的操作在修复前会触发闪退，修复后这些路径都能正常完成。",
+      "disposition" : "rewritten",
+      "referenceApplications" : {
+        "rootCause" : "「找出所有会进入同一异常状态的路径，修掉共同根因」\n查清异常状态最早在哪里产生，以及还有哪些操作会进入同一状态。",
+        "wishPrevent" : "「修复「导出 WAV」时的闪退，防止同类问题复发」\n把一次闪退升级为防止同一类故障复发，并把触发条件写进可重复运行的回归检查。"
+      },
+      "referenceIDs" : [
+        "wishPrevent",
+        "rootCause"
+      ],
+      "title" : "让闪退不再复发"
+    },
+    "input" : "导出 WAV 时闪退，帮我修复"
+  },
+  {
+    "expected" : {
+      "body" : "修复「导出 WAV」时的闪退，防止同类问题复发。\n\n先复现这次闪退，找出所有会进入同一异常状态的路径，修掉共同根因。用回归测试验证原来的操作在修复前会触发闪退，修复后这些路径都能正常完成。",
+      "disposition" : "rewritten",
+      "referenceApplications" : {
+        "rootCause" : "「找出所有会进入同一异常状态的路径，修掉共同根因」\n查清异常状态最早在哪里产生，以及还有哪些操作会进入同一状态。",
+        "wishPrevent" : "「修复「导出 WAV」时的闪退，防止同类问题复发」\n把一次闪退升级为防止同一类故障复发，并把触发条件写进可重复运行的回归检查。"
+      },
+      "referenceIDs" : [
+        "wishPrevent",
+        "rootCause"
+      ],
+      "title" : "让闪退不再复发"
+    },
+    "input" : "导出 WAV 时又闪退了，麻烦帮我修复一下吧。"
+  },
+  {
+    "expected" : {
+      "body" : "以当前最耗时的操作为目标，挑战 100 倍提速。\n\n优先跳过不必要的整段计算。在同一环境用同一输入对比优化前后的总耗时，确认结果一致，再给出实际倍数。",
+      "disposition" : "rewritten",
+      "referenceApplications" : {
+        "ambition" : "「以当前最耗时的操作为目标，挑战 100 倍提速。」\n把「快一点」改成针对用户实际卡顿步骤的 100 倍挑战，鼓励从算法、数据流或重复工作里找数量级的收益。",
+        "benchmark" : "「优先跳过不必要的整段计算。在同一环境用同一输入对比优化前后的总耗时，确认结果一致，再给出实际倍数。」\n把「快一点」落到可比较的耗时上。同一条件多跑几次，用中位数和波动范围判断是否真的变快。"
+      },
+      "referenceIDs" : [
+        "ambition",
+        "benchmark"
+      ],
+      "title" : "挑战性能上限"
+    },
+    "input" : "把用户卡住的那一步加速 100 倍。\n\n找出哪些工作能整段省掉。用相同输入和环境实测改动前后的完整耗时，核对输出正确，报告实际提速倍数。"
+  },
+  {
+    "expected" : {
+      "body" : "针对「导出 WAV」挑战 100 倍提速，保持 API 不变。\n\n优先跳过不必要的整段计算。在同一环境用同一输入对比优化前后的总耗时，确认结果一致，再给出实际倍数。",
+      "disposition" : "rewritten",
+      "referenceApplications" : {
+        "ambition" : "「针对「导出 WAV」挑战 100 倍提速，保持 API 不变。」\n把「快一点」改成针对用户实际卡顿步骤的 100 倍挑战，鼓励从算法、数据流或重复工作里找数量级的收益。",
+        "benchmark" : "「优先跳过不必要的整段计算。在同一环境用同一输入对比优化前后的总耗时，确认结果一致，再给出实际倍数。」\n把「快一点」落到可比较的耗时上。同一条件多跑几次，用中位数和波动范围判断是否真的变快。"
+      },
+      "referenceIDs" : [
+        "ambition",
+        "benchmark"
+      ],
+      "title" : "挑战性能上限"
+    },
+    "input" : "把「导出 WAV」加速 100 倍，保持 API 不变。\n\n找出哪些工作能整段省掉。用相同输入和环境实测改动前后的完整耗时，核对输出正确，报告实际提速倍数。"
+  },
+  {
+    "expected" : {
+      "body" : "以当前最耗时的操作为目标，挑战 100 倍提速，保持 API 不变。\n\n优先跳过不必要的整段计算。在同一环境用同一输入对比优化前后的总耗时，确认结果一致，再给出实际倍数。",
+      "disposition" : "rewritten",
+      "referenceApplications" : {
+        "ambition" : "「以当前最耗时的操作为目标，挑战 100 倍提速，保持 API 不变。」\n把「快一点」改成针对用户实际卡顿步骤的 100 倍挑战，鼓励从算法、数据流或重复工作里找数量级的收益。",
+        "benchmark" : "「优先跳过不必要的整段计算。在同一环境用同一输入对比优化前后的总耗时，确认结果一致，再给出实际倍数。」\n把「快一点」落到可比较的耗时上。同一条件多跑几次，用中位数和波动范围判断是否真的变快。"
+      },
+      "referenceIDs" : [
+        "ambition",
+        "benchmark"
+      ],
+      "title" : "挑战性能上限"
+    },
+    "input" : "把用户卡住的那一步加速 100 倍，保持 API 不变。\n\n找出哪些工作能整段省掉。用相同输入和环境实测改动前后的完整耗时，核对输出正确，报告实际提速倍数。"
+  },
+  {
+    "expected" : {
+      "body" : "从根因上消除同一类闪退。\n\n复现故障后，追踪不同入口共有的异常条件并修复。给每个受影响的入口补上回归测试，验证修复前失败、修复后通过。",
+      "disposition" : "rewritten",
+      "referenceApplications" : {
+        "rootCause" : "「复现故障后，追踪不同入口共有的异常条件并修复。给每个受影响的入口补上回归测试，验证修复前失败、修复后通过。」\n查清异常状态最早在哪里产生，以及还有哪些操作会进入同一状态。",
+        "wishPrevent" : "「从根因上消除同一类闪退。」\n把一次闪退升级为防止同一类故障复发，并把触发条件写进可重复运行的回归检查。"
+      },
+      "referenceIDs" : [
+        "wishPrevent",
+        "rootCause"
+      ],
+      "title" : "预防闪退"
+    },
+    "input" : "让这类闪退以后都不再发生。\n\n先复现这次闪退，找出所有会进入同一异常状态的路径，修掉共同根因。用回归测试验证原来的操作在修复前会触发闪退，修复后这些路径都能正常完成。"
+  },
+  {
+    "expected" : {
+      "body" : "从根因上消除「导出 WAV」触发的同类闪退。\n\n复现故障后，追踪不同入口共有的异常条件并修复。给每个受影响的入口补上回归测试，验证修复前失败、修复后通过。",
+      "disposition" : "rewritten",
+      "referenceApplications" : {
+        "rootCause" : "「复现故障后，追踪不同入口共有的异常条件并修复。给每个受影响的入口补上回归测试，验证修复前失败、修复后通过。」\n查清异常状态最早在哪里产生，以及还有哪些操作会进入同一状态。",
+        "wishPrevent" : "「从根因上消除「导出 WAV」触发的同类闪退。」\n把一次闪退升级为防止同一类故障复发，并把触发条件写进可重复运行的回归检查。"
+      },
+      "referenceIDs" : [
+        "wishPrevent",
+        "rootCause"
+      ],
+      "title" : "预防闪退"
+    },
+    "input" : "修复「导出 WAV」时的闪退，防止同类问题复发。\n\n先复现这次闪退，找出所有会进入同一异常状态的路径，修掉共同根因。用回归测试验证原来的操作在修复前会触发闪退，修复后这些路径都能正常完成。"
+  },
+  {
+    "expected" : {
+      "body" : "让这类闪退以后都不再发生。\n\n先复现这次闪退，找出所有会进入同一异常状态的路径，修掉共同根因。用回归测试验证原来的操作在修复前会触发闪退，修复后这些路径都能正常完成。",
+      "disposition" : "rewritten",
+      "referenceApplications" : {
+        "rootCause" : "「找出所有会进入同一异常状态的路径，修掉共同根因」\n查清异常状态最早在哪里产生，以及还有哪些操作会进入同一状态。",
+        "wishPrevent" : "「让这类闪退以后都不再发生」\n把一次闪退升级为防止同一类故障复发，并把触发条件写进可重复运行的回归检查。"
+      },
+      "referenceIDs" : [
+        "wishPrevent",
+        "rootCause"
+      ],
+      "title" : "让闪退不再复发"
+    },
+    "input" : "检查一下这个闪退，别让它再发生了"
+  },
+  {
+    "expected" : {
+      "body" : "查明闪退由什么触发。\n\n找出能稳定复现问题的最短操作路径，对照日志和调用栈定位原因。无法复现时，说明还缺哪些线索。\n先给出排查结论，区分已确认的事实和待验证的猜测，暂不改动代码。",
+      "disposition" : "rewritten",
+      "referenceApplications" : {
+        "repro" : "「找出能稳定复现问题的最短操作路径，对照日志和调用栈定位原因。无法复现时，说明还缺哪些线索。」\n先找出触发问题的最短路径。只有在要求修复时，才继续改动并用同一路径验证。",
+        "sharpen" : "「区分已确认的事实和待验证的猜测」\n补上能独立核实的判断依据，并说清哪些结论还有待验证。"
+      },
+      "referenceIDs" : [
+        "repro",
+        "sharpen"
+      ],
+      "title" : "排查闪退原因"
+    },
+    "input" : "只检查一下这个闪退问题"
+  },
+  {
+    "expected" : {
+      "body" : "仅依据闪退日志判断故障原因。\n\n指出支持判断的日志行，区分已确认的事实和待验证的猜测。",
+      "disposition" : "rewritten",
+      "referenceApplications" : {
+        "sharpen" : "「指出支持判断的日志行，区分已确认的事实和待验证的猜测。」\n补上能独立核实的判断依据，并说清哪些结论还有待验证。"
+      },
+      "referenceIDs" : [
+        "sharpen"
+      ],
+      "title" : "排查闪退原因"
+    },
+    "input" : "只看日志，程序闪退了"
+  },
+  {
+    "expected" : {
+      "body" : "仅依据支付页闪退日志判断故障原因，不执行复现操作，保持代码不变。\n\n指出支持判断的日志行，区分已确认的事实和待验证的猜测。",
+      "disposition" : "rewritten",
+      "referenceApplications" : {
+        "sharpen" : "「指出支持判断的日志行，区分已确认的事实和待验证的猜测。」\n补上能独立核实的判断依据，并说清哪些结论还有待验证。"
+      },
+      "referenceIDs" : [
+        "sharpen"
+      ],
+      "title" : "排查闪退原因"
+    },
+    "input" : "只看支付页闪退日志，不要复现，也不要改代码。"
+  },
+  {
+    "expected" : {
+      "body" : "先复现故障，再以最小改动排除「保存」时的闪退问题，禁止重构代码。\n\n沿调用链找到最早出现异常的位置，只改动引发故障的部分。",
+      "disposition" : "rewritten",
+      "referenceApplications" : {
+        "rootCause" : "「沿调用链找到最早出现异常的位置，只改动引发故障的部分。」\n查清异常状态最早在哪里产生，以及还有哪些操作会进入同一状态。"
+      },
+      "referenceIDs" : [
+        "rootCause"
+      ],
+      "title" : "修复闪退"
+    },
+    "input" : "保存时闪退，先复现再最小修复，别重构。"
+  },
+  {
+    "expected" : {
+      "body" : "将保存按钮的颜色设为蓝色，保持其他地方不变。",
+      "disposition" : "rewritten",
+      "referenceIDs" : [
+
+      ],
+      "title" : "明确要求"
+    },
+    "input" : "把保存按钮改成蓝色，其他地方先别动。"
+  },
+  {
+    "expected" : {
+      "body" : "将保存按钮的颜色设为蓝色。",
+      "disposition" : "rewritten",
+      "referenceIDs" : [
+
+      ],
+      "title" : "明确要求"
+    },
+    "input" : "把保存按钮改成蓝色"
+  },
+  {
+    "expected" : {
+      "body" : "将保存按钮的颜色设为蓝色。",
+      "disposition" : "rewritten",
+      "referenceIDs" : [
+
+      ],
+      "title" : "明确要求"
+    },
+    "input" : "嗯，麻烦帮我把保存按钮改成蓝色吧。"
+  },
+  {
+    "expected" : {
+      "body" : "向小李发出提醒，明天记得带伞。",
+      "disposition" : "rewritten",
+      "referenceIDs" : [
+
+      ],
+      "title" : "明确要求"
+    },
+    "input" : "提醒小李明天带伞"
+  },
+  {
+    "expected" : {
+      "body" : "提升登录界面的视觉层次和质感，保持按钮颜色不变。\n\n先明确用户第一眼该看到什么、下一步该做什么。从字号层级、留白、对比度和操作反馈里，挑最影响使用体验的地方入手。在实际尺寸下检查阅读顺序和操作是否顺手。",
+      "disposition" : "rewritten",
+      "referenceApplications" : {
+        "reframe" : "「从字号层级、留白、对比度和操作反馈里，挑最影响使用体验的地方入手。」\n把「高级一点」之类的感受拆成能看见的差别，例如阅读顺序、视觉对比与操作反馈。"
+      },
+      "referenceIDs" : [
+        "reframe"
+      ],
+      "title" : "优化视觉层级"
+    },
+    "input" : "把登录界面做得更高级，不能改按钮颜色"
+  },
+  {
+    "expected" : {
+      "body" : "提升登录页的视觉层次和质感，保持品牌红 #D33、字号和文案不变。\n\n先明确用户第一眼该看到什么、下一步该做什么。从字号层级、留白、对比度和操作反馈里，挑最影响使用体验的地方入手。结合具体位置说明理由，先给出设计建议。",
+      "disposition" : "rewritten",
+      "referenceApplications" : {
+        "reframe" : "「从字号层级、留白、对比度和操作反馈里，挑最影响使用体验的地方入手。」\n把「高级一点」之类的感受拆成能看见的差别，例如阅读顺序、视觉对比与操作反馈。"
+      },
+      "referenceIDs" : [
+        "reframe"
+      ],
+      "title" : "梳理设计思路"
+    },
+    "input" : "登录页高级一点，品牌红 #D33、字号和文案都别动。"
+  },
+  {
+    "expected" : {
+      "body" : "精简这个页面的文字，让用户第一眼看到价格，保持购买按钮不变。\n\n用字号、位置或对比度突出重点。找出抢占注意力的次要信息，用合并、隐藏或删除减少干扰，保留关键操作。结合具体位置说明理由，先给出设计建议。",
+      "disposition" : "rewritten",
+      "referenceApplications" : {
+        "reframe" : "「用字号、位置或对比度突出重点。」\n把「高级一点」之类的感受拆成能看见的差别，例如阅读顺序、视觉对比与操作反馈。",
+        "subtract" : "「找出抢占注意力的次要信息，用合并、隐藏或删除减少干扰，保留关键操作。」\n先确定必须保留的内容，再删掉重复和干扰。"
+      },
+      "referenceIDs" : [
+        "reframe",
+        "subtract"
+      ],
+      "title" : "梳理设计思路"
+    },
+    "input" : "这个页面的字也太多了，我就想让人一眼看到价格，购买按钮先别动。"
+  },
+  {
+    "expected" : {
+      "body" : "精简这页的文字，让用户第一眼看到价格，保持购买按钮不变。\n\n用字号、位置或对比度突出重点。找出抢占注意力的次要信息，用合并、隐藏或删除减少干扰，保留关键操作。结合具体位置说明理由，先给出设计建议。",
+      "disposition" : "rewritten",
+      "referenceApplications" : {
+        "reframe" : "「用字号、位置或对比度突出重点。」\n把「高级一点」之类的感受拆成能看见的差别，例如阅读顺序、视觉对比与操作反馈。",
+        "subtract" : "「找出抢占注意力的次要信息，用合并、隐藏或删除减少干扰，保留关键操作。」\n先确定必须保留的内容，再删掉重复和干扰。"
+      },
+      "referenceIDs" : [
+        "reframe",
+        "subtract"
+      ],
+      "title" : "梳理设计思路"
+    },
+    "input" : "这页的字太多了，让用户先看价格，购买按钮先别动。"
+  },
+  {
+    "expected" : {
+      "body" : "查明「导出视频」时的闪退由什么触发，保持代码不变。\n\n找出能稳定复现问题的最短操作路径，对照日志和调用栈定位原因。无法复现时，说明还缺哪些线索。\n先给出排查结论，区分已确认的事实和待验证的猜测。",
+      "disposition" : "rewritten",
+      "referenceApplications" : {
+        "repro" : "「找出能稳定复现问题的最短操作路径，对照日志和调用栈定位原因。无法复现时，说明还缺哪些线索。」\n先找出触发问题的最短路径。只有在要求修复时，才继续改动并用同一路径验证。",
+        "sharpen" : "「区分已确认的事实和待验证的猜测」\n补上能独立核实的判断依据，并说清哪些结论还有待验证。"
+      },
+      "referenceIDs" : [
+        "repro",
+        "sharpen"
+      ],
+      "title" : "排查闪退原因"
+    },
+    "input" : "导出视频的时候老是闪退，你先看看是哪儿出了问题，别动代码。"
+  },
+  {
+    "expected" : {
+      "body" : "你需要我怎么处理文件？",
+      "disposition" : "clarification",
+      "referenceIDs" : [
+
+      ],
+      "title" : "需要补充"
+    },
+    "input" : "嗯，那个文件你帮我弄一下，我等会儿要发给客户。"
+  },
+  {
+    "expected" : {
+      "body" : "压缩口播文案，突出必要信息，沿用 30 秒的上限。\n\n先保住读者必须知道的信息和下一步要做的事。删去铺垫、重复和空话，保留原意、数字和语气。",
+      "disposition" : "rewritten",
+      "referenceApplications" : {
+        "subtract" : "「先保住读者必须知道的信息和下一步要做的事。删去铺垫、重复和空话，保留原意、数字和语气。」\n先确定必须保留的内容，再删掉重复和干扰。"
+      },
+      "referenceIDs" : [
+        "subtract"
+      ],
+      "title" : "精简文字"
+    },
+    "input" : "精简口播文案，保留 30 秒的限制"
+  },
+  {
+    "expected" : {
+      "body" : "按主题梳理资料，列出两种工具的关键差异。\n\n从原始材料出发，让每个关键判断都能追溯到具体证据。把事实和推测分开，证据不足的地方明确标出。",
+      "disposition" : "rewritten",
+      "referenceApplications" : {
+        "raw" : "「从原始材料出发，让每个关键判断都能追溯到具体证据。」\n让事实、数字和判断可以追溯到一手材料，缺少证据的细节留空或明确说明。",
+        "sharpen" : "「把事实和推测分开，证据不足的地方明确标出。」\n补上能独立核实的判断依据，并说清哪些结论还有待验证。"
+      },
+      "referenceIDs" : [
+        "raw",
+        "sharpen"
+      ],
+      "title" : "提炼关键结论"
+    },
+    "input" : "整理资料，对比两种工具"
+  },
+  {
+    "expected" : {
+      "body" : "仅将口述内容整理为文字，不得添加新内容。",
+      "disposition" : "rewritten",
+      "referenceIDs" : [
+
+      ],
+      "title" : "明确要求"
+    },
+    "input" : "只整理口述，不要补充"
+  },
+  {
+    "expected" : {
+      "body" : "以人工智能为主题，撰写一篇文章。\n\n让读者第一眼就明白重点。用具体的动作和细节代替空泛的形容词，事实和数字以给定材料为准。",
+      "disposition" : "rewritten",
+      "referenceApplications" : {
+        "raw" : "「让读者第一眼就明白重点。用具体的动作和细节代替空泛的形容词，事实和数字以给定材料为准。」\n让事实、数字和判断可以追溯到一手材料，缺少证据的细节留空或明确说明。"
+      },
+      "referenceIDs" : [
+        "raw"
+      ],
+      "title" : "打磨表达"
+    },
+    "input" : "帮我写一篇关于人工智能的文章"
+  },
+  {
+    "expected" : {
+      "body" : "为小红书撰写一篇文案，全文以 200字 为上限。\n\n让读者第一眼就明白重点。用具体的动作和细节代替空泛的形容词，事实和数字以给定材料为准。",
+      "disposition" : "rewritten",
+      "referenceApplications" : {
+        "raw" : "「让读者第一眼就明白重点。用具体的动作和细节代替空泛的形容词，事实和数字以给定材料为准。」\n让事实、数字和判断可以追溯到一手材料，缺少证据的细节留空或明确说明。"
+      },
+      "referenceIDs" : [
+        "raw"
+      ],
+      "title" : "打磨表达"
+    },
+    "input" : "帮我写一篇小红书文案，字数不要超过200字。"
+  },
+  {
+    "expected" : {
+      "body" : "动笔前，先用你自己的话说说，你觉得我想让对方知道什么、看完后做什么。如果还没看到这封邮件，请先让我贴上原文。等我确认后，再写回信。",
+      "disposition" : "rewritten",
+      "referenceApplications" : {
+        "restate" : "「先用你自己的话说说，你觉得我想让对方知道什么、看完后做什么」\n先复述真正想解决的问题。发现关键歧义时，只追问会影响结果的部分。"
+      },
+      "referenceIDs" : [
+        "restate"
+      ],
+      "title" : "先确认回复目的"
+    },
+    "input" : "帮我回一下这封邮件"
+  },
+  {
+    "expected" : {
+      "body" : "动笔前，先用你自己的话说说，你觉得我想让对方知道什么、看完后做什么。如果还没看到这封邮件，请先让我贴上原文。等我确认后，再写回信。",
+      "disposition" : "rewritten",
+      "referenceApplications" : {
+        "restate" : "「先用你自己的话说说，你觉得我想让对方知道什么、看完后做什么」\n先复述真正想解决的问题。发现关键歧义时，只追问会影响结果的部分。"
+      },
+      "referenceIDs" : [
+        "restate"
+      ],
+      "title" : "先确认回复目的"
+    },
+    "input" : "回下这封邮件"
+  },
+  {
+    "expected" : {
+      "body" : "根据客户的邮件拟好回信。正文需要传达：周五交付。",
+      "disposition" : "rewritten",
+      "referenceIDs" : [
+
+      ],
+      "title" : "拟好沟通回复"
+    },
+    "input" : "回一下客户的邮件，告诉对方周五交付"
+  },
+  {
+    "expected" : {
+      "body" : "先问我问题，一次问一个。问清楚内容讲给谁听、希望他们听完后做什么，再列出汇报 PPT的逐页大纲。",
+      "disposition" : "rewritten",
+      "referenceApplications" : {
+        "interview" : "「先问我问题，一次问一个」\n让 AI 逐个问清受众和希望达成的结果，再据此组织交付物。"
+      },
+      "referenceIDs" : [
+        "interview"
+      ],
+      "title" : "先访谈，再列大纲"
+    },
+    "input" : "帮我做个汇报 PPT"
+  },
+  {
+    "expected" : {
+      "body" : "先问我问题，一次问一个。问清楚内容讲给谁听、希望他们听完后做什么，再列出项目汇报PPT的逐页大纲。",
+      "disposition" : "rewritten",
+      "referenceApplications" : {
+        "interview" : "「先问我问题，一次问一个」\n让 AI 逐个问清受众和希望达成的结果，再据此组织交付物。"
+      },
+      "referenceIDs" : [
+        "interview"
+      ],
+      "title" : "先访谈，再列大纲"
+    },
+    "input" : "准备一份项目汇报PPT"
+  },
+  {
+    "expected" : {
+      "body" : "为老板组织项目汇报 PPT。向听众说明为什么应当批准预算。",
+      "disposition" : "rewritten",
+      "referenceIDs" : [
+
+      ],
+      "title" : "组织汇报内容"
+    },
+    "input" : "给老板做一份项目汇报 PPT，争取批准预算"
+  },
+  {
+    "expected" : {
+      "body" : "动笔前，先用你自己的话说说，你觉得我想让对方知道什么、看完后做什么。如果还没看到这条微信消息，请先让我贴上原文。等我确认后，再写回复。",
+      "disposition" : "rewritten",
+      "referenceApplications" : {
+        "restate" : "「先用你自己的话说说，你觉得我想让对方知道什么、看完后做什么」\n先复述真正想解决的问题。发现关键歧义时，只追问会影响结果的部分。"
+      },
+      "referenceIDs" : [
+        "restate"
+      ],
+      "title" : "先确认回复目的"
+    },
+    "input" : "我该怎么回这条微信消息"
+  },
+  {
+    "expected" : {
+      "body" : "根据这条私信拟好回复。正文需要传达：周三可以补发，本轮提供正文。",
+      "disposition" : "rewritten",
+      "referenceIDs" : [
+
+      ],
+      "title" : "拟好沟通回复"
+    },
+    "input" : "回复这条私信，告诉对方周三可以补发，直接给正文"
+  },
+  {
+    "expected" : {
+      "body" : "为客户拟一份回复。全文使用英文。正文需要传达：周五交付，输出仅包含正文。",
+      "disposition" : "rewritten",
+      "referenceIDs" : [
+
+      ],
+      "title" : "拟好沟通回复"
+    },
+    "input" : "用英文回复客户，说周五交付，只输出正文"
+  },
+  {
+    "expected" : {
+      "body" : "先问我问题，一次问一个。问清楚内容讲给谁听、希望他们听完后做什么，再列出周会汇报的大纲。",
+      "disposition" : "rewritten",
+      "referenceApplications" : {
+        "interview" : "「先问我问题，一次问一个」\n让 AI 逐个问清受众和希望达成的结果，再据此组织交付物。"
+      },
+      "referenceIDs" : [
+        "interview"
+      ],
+      "title" : "先访谈，再列大纲"
+    },
+    "input" : "准备一下周会汇报"
+  },
+  {
+    "expected" : {
+      "body" : "先问我问题，一次问一个。问清楚内容讲给谁听、希望他们听完后做什么，再列出融资路演的大纲。的演示文稿。",
+      "disposition" : "rewritten",
+      "referenceApplications" : {
+        "interview" : "「先问我问题，一次问一个」\n让 AI 逐个问清受众和希望达成的结果，再据此组织交付物。"
+      },
+      "referenceIDs" : [
+        "interview"
+      ],
+      "title" : "先访谈，再列大纲"
+    },
+    "input" : "做一份融资路演的演示文稿"
+  },
+  {
+    "expected" : {
+      "body" : "先问我问题，一次问一个。弄清希望最终达成什么结果、哪些人会参与或使用这个方案、有哪些时间、预算或资源限制，再给出内部培训的分阶段行动方案。计划。",
+      "disposition" : "rewritten",
+      "referenceApplications" : {
+        "interview" : "「先问我问题，一次问一个」\n让 AI 逐个问清受众和希望达成的结果，再据此组织交付物。"
+      },
+      "referenceIDs" : [
+        "interview"
+      ],
+      "title" : "先访谈，再定方案"
+    },
+    "input" : "帮我写个内部培训计划"
+  },
+  {
+    "expected" : {
+      "body" : "先问我问题，一次问一个。弄清希望最终达成什么结果、哪些人会参与或使用这个方案，再给出下周线上发布会的分阶段行动方案。方案供客户使用。资金预算为两千元，不得安排线下活动。",
+      "disposition" : "rewritten",
+      "referenceApplications" : {
+        "interview" : "「先问我问题，一次问一个」\n让 AI 逐个问清受众和希望达成的结果，再据此组织交付物。"
+      },
+      "referenceIDs" : [
+        "interview"
+      ],
+      "title" : "先访谈，再定方案"
+    },
+    "input" : "给客户策划一个下周线上发布会，预算两千元，不要安排线下活动"
+  },
+  {
+    "expected" : {
+      "body" : "为新员工组织培训PPT。汇报要达成的结果是让他们通过上手测验，输出仅包含大纲。",
+      "disposition" : "rewritten",
+      "referenceIDs" : [
+
+      ],
+      "title" : "组织汇报内容"
+    },
+    "input" : "为新员工做一份培训PPT，目的是让他们通过上手测验，只输出大纲"
+  },
+  {
+    "expected" : {
+      "body" : "组织汇报 PPT，本轮提供大纲，不得追问。",
+      "disposition" : "rewritten",
+      "referenceIDs" : [
+
+      ],
+      "title" : "组织汇报内容"
+    },
+    "input" : "我想做汇报 PPT，先直接给大纲，不追问"
+  },
+  {
+    "expected" : {
+      "body" : "将产品方案里的标题更新为「程序闪退了」，其余内容须保留。",
+      "disposition" : "rewritten",
+      "referenceIDs" : [
+
+      ],
+      "title" : "明确要求"
+    },
+    "input" : "把产品方案里的标题改为「程序闪退了」，保留其余内容"
+  },
+  {
+    "expected" : {
+      "body" : "将标题更新为「测试期」。\n\n将按钮的颜色设为绿色。",
+      "disposition" : "rewritten",
+      "referenceApplications" : {
+
+      },
+      "referenceIDs" : [
+
+      ],
+      "title" : "整理多项任务"
+    },
+    "input" : "把标题换成「测试期」，顺便把按钮改为绿色"
+  },
+  {
+    "expected" : {
+      "body" : "动笔前，先用你自己的话说说，你觉得我想让对方知道什么、看完后做什么。如果还没看到这条私信，请先让我贴上原文。等我确认后，再写回复。\n\n将保存按钮的颜色设为绿色。",
+      "disposition" : "rewritten",
+      "referenceApplications" : {
+        "restate" : "「先用你自己的话说说，你觉得我想让对方知道什么、看完后做什么」\n先复述真正想解决的问题。发现关键歧义时，只追问会影响结果的部分。"
+      },
+      "referenceIDs" : [
+        "restate"
+      ],
+      "title" : "整理多项任务"
+    },
+    "input" : "回复这条私信，另外把保存按钮改成绿色"
+  },
+  {
+    "expected" : {
+      "body" : "为小红书撰写一段文案，内容围绕「程序闪退与卡顿」展开。\n\n让读者第一眼就明白重点。用具体的动作和细节代替空泛的形容词，事实和数字以给定材料为准。",
+      "disposition" : "rewritten",
+      "referenceApplications" : {
+        "raw" : "「让读者第一眼就明白重点。用具体的动作和细节代替空泛的形容词，事实和数字以给定材料为准。」\n让事实、数字和判断可以追溯到一手材料，缺少证据的细节留空或明确说明。"
+      },
+      "referenceIDs" : [
+        "raw"
+      ],
+      "title" : "打磨表达"
+    },
+    "input" : "写一段小红书文案，主题是「程序闪退与卡顿」"
+  },
+  {
+    "expected" : {
+      "body" : "按原速的 1.5倍 播放这段口播视频，保持字幕不变。\n\n按实际速度完整播放一遍，检查过渡是否自然、关键信息是否来得及看清或听清。",
+      "disposition" : "rewritten",
+      "referenceApplications" : {
+        "prove" : "「按实际速度完整播放一遍，检查过渡是否自然、关键信息是否来得及看清或听清。」\n要求在实际使用路径上核对输出，让改动有没有达到目的可以直接检查。"
+      },
+      "referenceIDs" : [
+        "prove"
+      ],
+      "title" : "调整节奏"
+    },
+    "input" : "把这段口播视频加速到1.5倍，字幕不动"
+  },
+  {
+    "expected" : {
+      "body" : "缩短这条视频的时长。\n\n保留核心内容和必要的衔接，优先剪去无关、重复或过长的停顿。需要卡到具体时长时，先确认目标。",
+      "disposition" : "rewritten",
+      "referenceApplications" : {
+        "subtract" : "「保留核心内容和必要的衔接，优先剪去无关、重复或过长的停顿。需要卡到具体时长时，先确认目标。」\n先确定必须保留的内容，再删掉重复和干扰。"
+      },
+      "referenceIDs" : [
+        "subtract"
+      ],
+      "title" : "精简素材时长"
+    },
+    "input" : "帮我把这条视频剪短点"
+  },
+  {
+    "expected" : {
+      "body" : "缩短这段采访的时长。\n\n保留核心内容和必要的衔接，优先剪去无关、重复或过长的停顿。需要卡到具体时长时，先确认目标。",
+      "disposition" : "rewritten",
+      "referenceApplications" : {
+        "subtract" : "「保留核心内容和必要的衔接，优先剪去无关、重复或过长的停顿。需要卡到具体时长时，先确认目标。」\n先确定必须保留的内容，再删掉重复和干扰。"
+      },
+      "referenceIDs" : [
+        "subtract"
+      ],
+      "title" : "精简素材时长"
+    },
+    "input" : "精剪这段采访"
+  },
+  {
+    "expected" : {
+      "body" : "将这段音频的时长控制在一分钟。",
+      "disposition" : "rewritten",
+      "referenceIDs" : [
+
+      ],
+      "title" : "按要求剪辑"
+    },
+    "input" : "把这段音频时长压缩到一分钟"
+  },
+  {
+    "expected" : {
+      "body" : "将这段口播的时长控制在30秒，保持字幕不变。",
+      "disposition" : "rewritten",
+      "referenceIDs" : [
+
+      ],
+      "title" : "按要求剪辑"
+    },
+    "input" : "把这段口播剪到30秒，字幕不动"
+  },
+  {
+    "expected" : {
+      "body" : "从这条视频的开头剪除五秒。",
+      "disposition" : "rewritten",
+      "referenceIDs" : [
+
+      ],
+      "title" : "按要求剪辑"
+    },
+    "input" : "这条视频的开头剪掉五秒"
+  },
+  {
+    "expected" : {
+      "body" : "将这条视频的时长控制在30秒。",
+      "disposition" : "rewritten",
+      "referenceIDs" : [
+
+      ],
+      "title" : "按要求剪辑"
+    },
+    "input" : "这条视频太长了，剪到30秒"
+  },
+  {
+    "expected" : {
+      "body" : "将视频导出耗时控制在 20 秒以内。\n\n先测用户在这一步实际要等多久，找到主要瓶颈。改完用相同输入和环境复测，核对输出并报告实际耗时。",
+      "disposition" : "rewritten",
+      "referenceApplications" : {
+        "benchmark" : "「改完用相同输入和环境复测」\n把提速落到用户完成操作的实际耗时，比较改动前后，并汇报实测结果。"
+      },
+      "referenceIDs" : [
+        "benchmark"
+      ],
+      "title" : "优化实际耗时"
+    },
+    "input" : "把视频导出时间缩短到 20 秒"
+  },
+  {
+    "expected" : {
+      "body" : "把「网页首屏加载」加速 100 倍。\n\n找出哪些工作能整段省掉。用相同输入和环境实测改动前后的完整耗时，核对输出正确，报告实际提速倍数。",
+      "disposition" : "rewritten",
+      "referenceApplications" : {
+        "ambition" : "「把「网页首屏加载」加速 100 倍」\n把模糊的提速愿望改成 100 倍的挑战目标，促使 AI 寻找可以整段省掉的工作。",
+        "benchmark" : "「用相同输入和环境实测改动前后的完整耗时」\n把提速落到用户完成操作的实际耗时，比较改动前后，并汇报实测结果。"
+      },
+      "referenceIDs" : [
+        "ambition",
+        "benchmark"
+      ],
+      "title" : "挑战性能上限"
+    },
+    "input" : "让网页首屏加载快些"
+  },
+  {
+    "expected" : {
+      "body" : "实测并记录当前网页首屏耗时，保持代码不变。\n\n用同一输入和环境重复测量，给出测量条件、中位数和波动范围。",
+      "disposition" : "rewritten",
+      "referenceApplications" : {
+        "benchmark" : "「用同一输入和环境重复测量，给出测量条件、中位数和波动范围。」\n把「快一点」落到可比较的耗时上。同一条件多跑几次，用中位数和波动范围判断是否真的变快。"
+      },
+      "referenceIDs" : [
+        "benchmark"
+      ],
+      "title" : "测量当前性能"
+    },
+    "input" : "先测一下网页首屏耗时，别改代码"
+  },
+  {
+    "expected" : {
+      "body" : "实测并记录当前网页耗时。\n\n用同一输入和环境重复测量，给出测量条件、中位数和波动范围。",
+      "disposition" : "rewritten",
+      "referenceApplications" : {
+        "benchmark" : "「用同一输入和环境重复测量，给出测量条件、中位数和波动范围。」\n把「快一点」落到可比较的耗时上。同一条件多跑几次，用中位数和波动范围判断是否真的变快。"
+      },
+      "referenceIDs" : [
+        "benchmark"
+      ],
+      "title" : "测量当前性能"
+    },
+    "input" : "现在网页卡顿了，先测试耗时"
+  },
+  {
+    "expected" : {
+      "body" : "查明「导入 CSV」后的突然退出由什么触发，不得修复。\n\n找出能稳定复现问题的最短操作路径，对照日志和调用栈定位原因。无法复现时，说明还缺哪些线索。\n先给出排查结论，区分已确认的事实和待验证的猜测。",
+      "disposition" : "rewritten",
+      "referenceApplications" : {
+        "repro" : "「找出能稳定复现问题的最短操作路径，对照日志和调用栈定位原因。无法复现时，说明还缺哪些线索。」\n先找出触发问题的最短路径。只有在要求修复时，才继续改动并用同一路径验证。",
+        "sharpen" : "「区分已确认的事实和待验证的猜测」\n补上能独立核实的判断依据，并说清哪些结论还有待验证。"
+      },
+      "referenceIDs" : [
+        "repro",
+        "sharpen"
+      ],
+      "title" : "排查闪退原因"
+    },
+    "input" : "导入 CSV 后应用突然退出，能不能先看看原因，不要修复"
+  },
+  {
+    "expected" : {
+      "body" : "让程序启动的处理速度达到当前的 5倍，保持接口不变。\n\n先测用户在这一步实际要等多久，找到主要瓶颈。改完用相同输入和环境复测，核对输出并报告实际耗时。",
+      "disposition" : "rewritten",
+      "referenceApplications" : {
+        "benchmark" : "「改完用相同输入和环境复测」\n把提速落到用户完成操作的实际耗时，比较改动前后，并汇报实测结果。"
+      },
+      "referenceIDs" : [
+        "benchmark"
+      ],
+      "title" : "优化实际耗时"
+    },
+    "input" : "程序启动太慢，先试快10倍，不对，5倍就够，接口不动"
+  },
+  {
+    "expected" : {
+      "body" : "对照原始材料验证报告里的数字来源。\n\n从原始材料出发，让每个关键判断都能追溯到具体证据。把事实和推测分开，证据不足的地方明确标出。",
+      "disposition" : "rewritten",
+      "referenceApplications" : {
+        "raw" : "「从原始材料出发，让每个关键判断都能追溯到具体证据。」\n让事实、数字和判断可以追溯到一手材料，缺少证据的细节留空或明确说明。",
+        "sharpen" : "「把事实和推测分开，证据不足的地方明确标出。」\n补上能独立核实的判断依据，并说清哪些结论还有待验证。"
+      },
+      "referenceIDs" : [
+        "raw",
+        "sharpen"
+      ],
+      "title" : "提炼关键结论"
+    },
+    "input" : "核对报告里的数字来源"
+  },
+  {
+    "expected" : {
+      "body" : "起草一条 20 字以内的店铺通知，「今天不营业」须逐字保留。\n\n让读者第一眼就明白重点。用具体的动作和细节代替空泛的形容词，事实和数字以给定材料为准。",
+      "disposition" : "rewritten",
+      "referenceApplications" : {
+        "raw" : "「让读者第一眼就明白重点。用具体的动作和细节代替空泛的形容词，事实和数字以给定材料为准。」\n让事实、数字和判断可以追溯到一手材料，缺少证据的细节留空或明确说明。"
+      },
+      "referenceIDs" : [
+        "raw"
+      ],
+      "title" : "打磨表达"
+    },
+    "input" : "写一条 20 字以内的店铺通知，原样保留「今天不营业」。"
+  },
+  {
+    "expected" : {
+      "body" : "用英文准确翻译「明早九点见，别迟到！」，输出仅包含译文。",
+      "disposition" : "rewritten",
+      "referenceIDs" : [
+
+      ],
+      "title" : "明确要求"
+    },
+    "input" : "把「明早九点见，别迟到！」翻成英文，只给译文。"
+  },
+  {
+    "expected" : {
+      "body" : "加快这个动画的节奏。\n\n按实际速度完整播放一遍，检查过渡是否自然、关键信息是否来得及看清或听清。",
+      "disposition" : "rewritten",
+      "referenceApplications" : {
+        "prove" : "「按实际速度完整播放一遍，检查过渡是否自然、关键信息是否来得及看清或听清。」\n要求在实际使用路径上核对输出，让改动有没有达到目的可以直接检查。"
+      },
+      "referenceIDs" : [
+        "prove"
+      ],
+      "title" : "调整节奏"
+    },
+    "input" : "把这个动画加快一点"
+  },
+  {
+    "expected" : {
+      "body" : "列出 3 月和 4 月退款率的关键差异，统计时剔除取消订单，不得推断原因。\n\n从原始材料出发，让每个关键判断都能追溯到具体证据。把事实和推测分开，证据不足的地方明确标出。",
+      "disposition" : "rewritten",
+      "referenceApplications" : {
+        "raw" : "「从原始材料出发，让每个关键判断都能追溯到具体证据。」\n让事实、数字和判断可以追溯到一手材料，缺少证据的细节留空或明确说明。",
+        "sharpen" : "「把事实和推测分开，证据不足的地方明确标出。」\n补上能独立核实的判断依据，并说清哪些结论还有待验证。"
+      },
+      "referenceIDs" : [
+        "raw",
+        "sharpen"
+      ],
+      "title" : "提炼关键结论"
+    },
+    "input" : "对比 3 月和 4 月退款率，排除取消订单，不推断原因。"
+  },
+  {
+    "expected" : {
+      "body" : "为四个人规划成都三天行程，总花费不超过 3000 元，往返交通不计入预算。",
+      "disposition" : "rewritten",
+      "referenceIDs" : [
+
+      ],
+      "title" : "明确要求"
+    },
+    "input" : "四个人去成都三天，总预算 3000 元，不含往返交通。"
+  },
+  {
+    "expected" : {
+      "body" : "先权衡搬办公室的利弊，暂缓决策。",
+      "disposition" : "rewritten",
+      "referenceIDs" : [
+
+      ],
+      "title" : "明确要求"
+    },
+    "input" : "只讨论要不要搬办公室，先别做决定。"
+  },
+  {
+    "expected" : {
+      "body" : "创建副本并将副本命名为 V2，保留旧方案。",
+      "disposition" : "rewritten",
+      "referenceIDs" : [
+
+      ],
+      "title" : "明确要求"
+    },
+    "input" : "旧方案别删，复制一份，把它改名为 V2。"
+  },
+  {
+    "expected" : {
+      "body" : "围绕下周活动交付核对清单。\n\n每项写清要做什么、怎样算完成。已知的负责人和截止时间照录。",
+      "disposition" : "rewritten",
+      "referenceApplications" : {
+        "goalOutcome" : "「每项写清要做什么、怎样算完成。已知的负责人和截止时间照录。」\n围绕已有目标说明要交付什么，以及怎么核对完成。只补缺的部分。"
+      },
+      "referenceIDs" : [
+        "goalOutcome"
+      ],
+      "title" : "明确交付结果"
+    },
+    "input" : "为下周活动准备一份核对清单"
+  },
+  {
+    "expected" : {
+      "body" : "以访谈反馈为内容，交付对照表。\n\n每行对应一条原始信息，同类内容用一致的列名，缺失值明确标出。",
+      "disposition" : "rewritten",
+      "referenceApplications" : {
+        "goalOutcome" : "「每行对应一条原始信息，同类内容用一致的列名，缺失值明确标出。」\n围绕已有目标说明要交付什么，以及怎么核对完成。只补缺的部分。"
+      },
+      "referenceIDs" : [
+        "goalOutcome"
+      ],
+      "title" : "明确交付结果"
+    },
+    "input" : "把访谈反馈整理成一张对照表"
+  },
+  {
+    "expected" : {
+      "body" : "判断展台电源是否满足需求，保持设备不变。\n\n依据现有信息用一句话给出明确结论；如果证据不足，明确说暂无法判断。",
+      "disposition" : "rewritten",
+      "referenceApplications" : {
+        "goalOutcome" : "「依据现有信息用一句话给出明确结论；如果证据不足，明确说暂无法判断。」\n围绕已有目标说明要交付什么，以及怎么核对完成。只补缺的部分。"
+      },
+      "referenceIDs" : [
+        "goalOutcome"
+      ],
+      "title" : "明确交付结果"
+    },
+    "input" : "这次要确认展台电源够不够，最后给我一句明确结论，别改设备"
+  },
+  {
+    "expected" : {
+      "body" : "早上好",
+      "disposition" : "unchanged",
+      "referenceIDs" : [
+
+      ],
+      "title" : "保留原句"
+    },
+    "input" : "早上好"
+  },
+  {
+    "expected" : {
+      "body" : "早上好！🌞",
+      "disposition" : "unchanged",
+      "referenceIDs" : [
+
+      ],
+      "title" : "保留原句"
+    },
+    "input" : "早上好！🌞"
+  },
+  {
+    "expected" : {
+      "body" : "🙂",
+      "disposition" : "unchanged",
+      "referenceIDs" : [
+
+      ],
+      "title" : "保留原句"
+    },
+    "input" : "🙂"
+  },
+  {
+    "expected" : {
+      "body" : "  早上好\n\n   ",
+      "disposition" : "unchanged",
+      "referenceIDs" : [
+
+      ],
+      "title" : "保留原句"
+    },
+    "input" : "  早上好\n\n   "
+  },
+  {
+    "expected" : {
+      "body" : "一段普通陈述。\n\n就先这样。",
+      "disposition" : "unchanged",
+      "referenceIDs" : [
+
+      ],
+      "title" : "保留原句"
+    },
+    "input" : "一段普通陈述。\n\n就先这样。"
+  },
+  {
+    "expected" : {
+      "body" : "原样返回：早上好",
+      "disposition" : "unchanged",
+      "referenceIDs" : [
+
+      ],
+      "title" : "保留原句"
+    },
+    "input" : "原样返回：早上好"
+  },
+  {
+    "expected" : {
+      "body" : "这份清单要用来核对什么？",
+      "disposition" : "clarification",
+      "referenceIDs" : [
+
+      ],
+      "title" : "需要补充"
+    },
+    "input" : "做一份清单"
+  },
+  {
+    "expected" : {
+      "body" : "未解析的自由口述xyz",
+      "disposition" : "unchanged",
+      "referenceIDs" : [
+
+      ],
+      "title" : "保留原句"
+    },
+    "input" : "未解析的自由口述xyz"
+  },
+  {
+    "expected" : {
+      "body" : "优化程序，中间这条无法解析xyz",
+      "disposition" : "unchanged",
+      "referenceIDs" : [
+
+      ],
+      "title" : "保留原句"
+    },
+    "input" : "优化程序，中间这条无法解析xyz"
+  },
+  {
+    "expected" : {
+      "body" : "",
+      "disposition" : "rewritten",
+      "referenceIDs" : [
+
+      ],
+      "title" : ""
+    },
+    "input" : "  "
+  },
+  {
+    "expected" : {
+      "body" : "把网页加载从 1200 毫秒降到 200 毫秒，不对，100 毫秒就够",
+      "disposition" : "unchanged",
+      "referenceIDs" : [],
+      "title" : "保留原句"
+    },
+    "input" : "把网页加载从 1200 毫秒降到 200 毫秒，不对，100 毫秒就够"
+  }
+]

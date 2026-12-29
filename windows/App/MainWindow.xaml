@@ -1,0 +1,148 @@
+<Window x:Class="PromptMythmaker.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+        Title="（土豆姐版）提示词翻译器"
+        Icon="pack://application:,,,/AppIcon.ico"
+        Width="728" MinWidth="508" MinHeight="104" MaxHeight="680" SizeToContent="Height"
+        WindowStyle="None" ResizeMode="CanResize" WindowStartupLocation="CenterScreen"
+        Background="{StaticResource ShellBrush}" FontFamily="Segoe UI, Microsoft YaHei UI"
+        Foreground="{StaticResource TextBrush}" Language="zh-CN" UseLayoutRounding="True"
+        PreviewKeyDown="OnWindowKeyDown" ContentRendered="OnContentRendered" StateChanged="OnStateChanged">
+  <shell:WindowChrome.WindowChrome>
+    <shell:WindowChrome CaptionHeight="31" ResizeBorderThickness="6" GlassFrameThickness="0"
+                        CornerRadius="14" UseAeroCaptionButtons="False" />
+  </shell:WindowChrome.WindowChrome>
+
+  <Border Background="{StaticResource ShellBrush}" BorderBrush="#43FFDFC8" BorderThickness="1" CornerRadius="14">
+    <Grid>
+      <Grid.RowDefinitions>
+        <RowDefinition Height="31" />
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="*" />
+      </Grid.RowDefinitions>
+
+      <Grid Margin="15,5,6,0">
+        <TextBlock Text="（土豆姐版）提示词翻译器" FontSize="11" Foreground="{StaticResource MutedBrush}"
+                   VerticalAlignment="Center" />
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+          <Button x:Name="ModeButton" Content="本机改写 ▾" Style="{StaticResource QuietButton}" FontSize="11"
+                  Padding="7,0" Margin="0,0,4,0" Click="ShowModes" shell:WindowChrome.IsHitTestVisibleInChrome="True"
+                  ToolTip="选择改写方式" AutomationProperties.Name="改写方式">
+            <Button.ContextMenu>
+              <ContextMenu Placement="Bottom">
+                <MenuItem x:Name="LocalModeItem" Header="本机改写" IsCheckable="True" IsChecked="True" Click="ChooseLocalMode" />
+                <MenuItem x:Name="OnlineModeItem" Header="Codex 联网（发送输入）" IsCheckable="True" Click="ChooseOnlineMode" />
+              </ContextMenu>
+            </Button.ContextMenu>
+          </Button>
+          <Button x:Name="PinButton" Content="&#xE718;" FontFamily="Segoe MDL2 Assets" FontSize="12" Width="29" Padding="0"
+                  Style="{StaticResource QuietButton}" Click="TogglePin" ToolTip="窗口置顶 · Ctrl+Shift+P"
+                  AutomationProperties.Name="窗口置顶" shell:WindowChrome.IsHitTestVisibleInChrome="True" />
+          <Button Content="&#xE921;" FontFamily="Segoe MDL2 Assets" FontSize="10" Width="29" Padding="0"
+                  Style="{StaticResource QuietButton}" Click="MinimizeWindow" ToolTip="最小化"
+                  AutomationProperties.Name="最小化" shell:WindowChrome.IsHitTestVisibleInChrome="True" />
+          <Button Content="&#xE8BB;" FontFamily="Segoe MDL2 Assets" FontSize="11" Width="29" Padding="0"
+                  Style="{StaticResource QuietButton}" Click="CloseWindow" ToolTip="关闭 · Alt+F4"
+                  AutomationProperties.Name="关闭窗口" shell:WindowChrome.IsHitTestVisibleInChrome="True" />
+        </StackPanel>
+      </Grid>
+
+      <Grid Grid.Row="1" Margin="13,0,12,4" MinHeight="70">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="45" />
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="76" />
+        </Grid.ColumnDefinitions>
+        <Button x:Name="MicButton" Width="38" Height="36" Padding="0" HorizontalAlignment="Left"
+                Style="{StaticResource QuietButton}" Click="ToggleMic" ToolTip="普通话听写 · Ctrl+Shift+D"
+                AutomationProperties.Name="开始中文听写">
+          <Grid Width="22" Height="20">
+            <Path x:Name="MicWave" Data="M 3,8 L 3,12 M 7,5 L 7,15 M 11,2 L 11,18 M 15,5 L 15,15 M 19,8 L 19,12"
+                  Stroke="{StaticResource AccentBrush}" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+            <Border x:Name="MicStop" Width="11" Height="11" CornerRadius="2" Background="{StaticResource AccentBrush}" Visibility="Collapsed" />
+            <TextBlock x:Name="MicBusy" Text="…" FontSize="19" Foreground="{StaticResource AccentBrush}"
+                       HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed" />
+          </Grid>
+        </Button>
+        <Grid Grid.Column="1" VerticalAlignment="Center" Margin="0,6,0,6">
+          <TextBox x:Name="InputBox" FontSize="17" Foreground="{StaticResource TextBrush}" CaretBrush="{StaticResource AccentBrush}"
+                   SelectionBrush="{StaticResource SelectionBrush}" TextWrapping="Wrap" TextChanged="OnInputChanged"
+                   BorderThickness="0" Padding="1,5" Background="Transparent" AcceptsReturn="True"
+                   MinHeight="35" MaxHeight="112" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                   SpellCheck.IsEnabled="False" AutomationProperties.Name="原句" />
+          <TextBlock x:Name="Placeholder" Margin="3,0,0,0" VerticalAlignment="Center" FontSize="17"
+                     Text="输入一句话…" Foreground="{StaticResource MutedBrush}" IsHitTestVisible="False" />
+        </Grid>
+        <Button x:Name="SubmitButton" Grid.Column="2" Width="62" Height="62" Padding="2"
+                Style="{StaticResource QuietButton}" Click="SubmitClick" VerticalAlignment="Center"
+                ToolTip="生成提示词 · Enter" AutomationProperties.Name="生成提示词">
+          <Grid>
+            <Image x:Name="Mascot" Source="{StaticResource AvatarImage}" Width="56" Height="56" Stretch="Uniform"
+                   RenderTransformOrigin="0.5,0.58" />
+            <Border x:Name="CancelBadge" Width="19" Height="19" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                    CornerRadius="10" Background="{StaticResource PanelBrush}" BorderThickness="1"
+                    BorderBrush="{StaticResource AccentBrush}" Visibility="Collapsed">
+              <TextBlock Text="×" FontSize="13" VerticalAlignment="Center" HorizontalAlignment="Center" />
+            </Border>
+          </Grid>
+        </Button>
+      </Grid>
+
+      <DockPanel x:Name="StatusRow" Grid.Row="2" Margin="58,0,30,8" LastChildFill="True" Visibility="Collapsed">
+        <Button x:Name="UseLocalButton" Content="先用本机" DockPanel.Dock="Right" Style="{StaticResource QuietButton}"
+                FontSize="12" Padding="8,1" Visibility="Collapsed" Click="UseLocalClick" />
+        <TextBlock x:Name="StatusText" FontSize="12" VerticalAlignment="Center" TextWrapping="Wrap"
+                   Foreground="{StaticResource AccentBrush}" AutomationProperties.LiveSetting="Polite" />
+      </DockPanel>
+
+      <Border x:Name="ResultCard" Grid.Row="3" Background="#40210A14" BorderBrush="#48FFE4CF" BorderThickness="0,1,0,0"
+              CornerRadius="0,0,13,13" Visibility="Collapsed">
+        <Grid Margin="24,14,24,13">
+          <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+          </Grid.RowDefinitions>
+          <RichTextBox x:Name="ResultBox" MinHeight="38" MaxHeight="383" IsReadOnly="True" IsDocumentEnabled="False"
+                       BorderThickness="0" Background="Transparent" Foreground="{StaticResource BodyBrush}"
+                       SelectionBrush="{StaticResource SelectionBrush}" Padding="0" FontSize="17"
+                       VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                       AutomationProperties.Name="改写后的提示词">
+            <FlowDocument PagePadding="0" />
+          </RichTextBox>
+          <Grid Grid.Row="1" Margin="0,10,0,0">
+            <Button x:Name="ReferencesButton" Content="参考 ···" Style="{StaticResource QuietButton}"
+                    Visibility="Collapsed" Click="ToggleReferences" HorizontalAlignment="Left"
+                    AutomationProperties.Name="查看参考和改写依据" ToolTip="查看参考 · Ctrl+R" />
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+              <Button x:Name="EditButton" Content="编辑原句" Margin="0,0,8,0" Style="{StaticResource QuietButton}"
+                      Click="RestoreOriginal" ToolTip="找回原句 · Ctrl+Shift+E" />
+              <Button x:Name="CopyButton" Content="复制提示词" Style="{StaticResource ActionButton}" Click="CopyClick"
+                      ToolTip="复制提示词 · Ctrl+Shift+C" />
+            </StackPanel>
+          </Grid>
+        </Grid>
+      </Border>
+
+      <Popup x:Name="ReferencesPopup" PlacementTarget="{Binding ElementName=ReferencesButton}" Placement="Top"
+             StaysOpen="False" AllowsTransparency="True">
+        <Border Width="366" CornerRadius="12" Background="{StaticResource PanelBrush}" BorderBrush="#66FFC09B"
+                BorderThickness="1" Padding="15,10,15,13" TextElement.Foreground="{StaticResource TextBrush}"
+                PreviewKeyDown="OnReferenceKeyDown">
+          <DockPanel LastChildFill="True">
+            <Grid DockPanel.Dock="Top" Margin="0,0,0,3">
+              <TextBlock Text="改写参考" FontSize="14" VerticalAlignment="Center" FontWeight="SemiBold" />
+              <Button Content="×" Width="26" Height="26" Padding="0" Style="{StaticResource QuietButton}"
+                      HorizontalAlignment="Right" Click="CloseReferences" AutomationProperties.Name="关闭参考" />
+            </Grid>
+            <ScrollViewer MaxHeight="365" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+              <StackPanel x:Name="ReferencesList" />
+            </ScrollViewer>
+          </DockPanel>
+        </Border>
+      </Popup>
+      <Canvas x:Name="WordLayer" Grid.RowSpan="4" IsHitTestVisible="False" ClipToBounds="True" />
+    </Grid>
+  </Border>
+</Window>

@@ -591,6 +591,17 @@ enum OfflineTranslator {
         let original = input.trimmed
         guard !original.isEmpty else { return .unavailable }
         if RewritePolicy.shouldReturnOriginal(input) { return .unchanged(input) }
+        let report = RewritePolicy.clauses(original).joined(separator: "，")
+        if let regex = try? NSRegularExpression(pattern: "^(?:((?:bug *修复|修复 *bug|故障修复|问题修复))，)?(?:请)?(?:帮我)?(?:检查|排查|看|查|分析)(?:一下|下)?([^，]{2,60})，(?:有)?用户(?:反馈|反映|说)[：: ]*([^，]+)(?:，(?:请)?(?:检查|排查|看|查|分析)(?:一下|下)?(?:是)?(?:什么问题|什么原因|怎么回事|原因))?$", options: .caseInsensitive),
+           let m = regex.firstMatch(in: report, range: NSRange(report.startIndex..., in: report)),
+           let subject = Range(m.range(at: 2), in: report), let issue = Range(m.range(at: 3), in: report) {
+            let symptom = String(report[issue])
+            let detail = symptom.matches("^(?:发什么返[回还]什么|发什么回什么|输入什么返回什么|直接返回原文|原样返回)$") ? "无论输入什么内容，输出都与原文相同" : symptom
+            let repair = m.range(at: 1).location != NSNotFound
+            let body = "排查「\(report[subject])」的异常。用户反馈，\(detail)。\n\n先用用户提供的样例复现，记录预期结果和实际输出。沿输入、处理和结果展示逐步检查，指出最早出现偏差的位置，并给出支持判断的证据。" + (repair ? "修复根因后，用原样例和正常用例做回归测试，报告修复前后的结果。" : "")
+            let output = Translation(title: repair ? "排查并修复故障" : "定位故障原因", body: body, referenceIDs: [])
+            if output.isValid(for: original) { return output }
+        }
         let brief = Brief(original)
         let match = MatchingPolicy.assess(tasks: brief.tasks, limits: brief.limits, source: original)
         let candidate = rewrite(original, brief: brief, match: match)
@@ -602,7 +613,21 @@ enum OfflineTranslator {
                                      referenceApplications: [reference.id: "「\(frame.check)」\n\(reference.application)"])
             if output.isValid(for: original) { return output }
         }
-        return valid ? candidate : .unchanged(input)
+        if valid { return candidate }
+        // Never drop a second task or reinterpret a literal transformation.
+        guard !match.literal, !match.direct, brief.tasks.count == 1,
+              let task = brief.tasks.first else { return .unchanged(input) }
+        let fallback: Translation
+        if task.matches("^(?:做|列|写|整理|生成)(?:一份|个|一个)?清单$") {
+            fallback = Translation(title: "需要补充", body: "这份清单要用来核对什么？", referenceIDs: [], disposition: .clarification)
+        } else if let action = task.rewrite([
+            ("(?:设计|做|生成|制作)(?:一个|个|一款)?(.{0,50}(?:logo|标志|图标|海报))", "为「$1」提出视觉设计方案，说明主体、配色和构图如何体现用途，并给出可直接用于出图的描述"),
+            ("(?:开发|写|搭建|创建|做|制作|设计)(?:一个|个|一款|一套)?(.{1,60}(?:软件|网页|网站|小程序|系统|工具|应用|app|脚本|插件))", "实现「$1」的最小可用版本，先说明核心使用流程，再给出实现和验证步骤"),
+            ("(?:制作|做|生成|创建|写|拟定|准备|设计)(?:一个|一份|一套|个|一张|一篇|一款)?(.{2,60})", "交付「$1」，围绕实际用途组织内容，标明需要我确认的信息，并给出检查成品是否符合要求的具体标准")
+        ]), let body = brief.complete(action) {
+            fallback = Translation(title: "明确交付要求", body: body, referenceIDs: [])
+        } else { return .unchanged(input) }
+        return fallback.isValid(for: original) ? fallback : .unchanged(input)
     }
 
     private static func rewrite(_ original: String, brief: Brief, match: MatchingPolicy.Assessment) -> Translation {
