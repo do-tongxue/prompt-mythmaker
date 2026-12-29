@@ -6,8 +6,10 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
+    <EmbeddedResource Include="../../联网配置提示词.txt" LogicalName="PixelPotato.AgentSetup.txt" />
     <ProjectReference Include="../Core/PromptMythmaker.Core.csproj" />
     <Compile Include="../App/CodexTranslator.cs" Link="CodexTranslator.cs" />
+    <None Include="../../Tests/SpokenCases.json" Link="SpokenCases.json" CopyToOutputDirectory="PreserveNewest" />
     <None Update="MacBaseline.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

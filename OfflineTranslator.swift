@@ -56,7 +56,7 @@ private struct Brief {
                 }
                 corrected.removeAll()
             }
-            if part.matches(#"^(?:也?(?:不要|不能|不改|不动|不碰|别|不许|不含|不做|不推断|不允许|不需要|不用|不得|不准|无需|禁止|暂不|先别|先不|不追问|不提问)|必须|仅限|只允许|保持|保留|原样保留|仍需|确保|前提是|排除|限制|最多|至少|仅输出|只给|只输出|只返回|总预算)(?!再?(?:发生|出现|闪退|崩溃))|^(?:先直接|先|直接)(?:给|列|输出|返回)(?:正文|草稿|成稿|回信|回复|大纲|PPT)$|(?:不动|别动|不要改|别改|保持不变|别删)$"#) {
+            if part.matches(#"^(?:也?(?:不要|不能|不改|不动|不碰|别|不许|不含|不做|不推断|不允许|不需要|不用|不得|不准|无需|禁止|暂不|先别|先不|不追问|不提问)|必须|仅限|只允许|保持|保留|原样保留|仍需|确保|前提是|排除|限制|最多|至少|(?:先)?(?:只|仅)(?:给|输出|返回)|总预算)(?!再?(?:发生|出现|闪退|崩溃))|^(?:先直接|先|直接)(?:给|列|输出|返回)(?:正文|草稿|成稿|回信|回复|大纲|PPT)$|(?:不动|别动|不要改|别改|保持不变|别删)$"#) {
                 if !limits.contains(part) { limits.append(part) }
             } else if !tasks.contains(part) {
                 tasks.append(part)
@@ -88,7 +88,8 @@ private struct Brief {
             (#"保留(.+?)的限制"#, "沿用$1的上限"),
             (#"保留(.+)"#, "$1须保留"),
             (#"(?:先直接|先|直接)(?:给|列|输出|返回)(.+)"#, "本轮提供$1"),
-            (#"(?:只给|只输出|仅输出|只返回)(.+)"#, "输出仅包含$1"),
+            (#"(?:先)?(?:只|仅)(?:给|输出|返回)(.+?)(?:[\s]*(?:别|不要|不)(?:改动|修改|改|动)(.+))"#, "输出仅包含$1，保持$2不变"),
+            (#"(?:先)?(?:只|仅)(?:给|输出|返回)(.+)"#, "输出仅包含$1"),
             (#"排除(.+)"#, "统计时剔除$1"),
             (#"总预算\s*(.+)"#, "总花费不超过 $1")
         ])
@@ -168,7 +169,7 @@ private struct Brief {
             (#"(?:我(?:就|只)?想|主要是想|重点是|目标是)?(?:让|使)人(?:一眼(?:就能)?(?:先)?看到|先看到?)(.+)"#, "让用户第一眼看到$1"),
             (#"(?:我(?:就|只)?想|主要是想|重点是|目标是)?(?:让|使)(用户|读者|访客)(?:一眼(?:就能)?(?:先)?看到|先看到?)(.+)"#, "让$1第一眼看到$2"),
             (#"(?:更)?(?:高级|好看|精致)(?:一?点)?|太丑了?"#, "让界面主次分明、风格统一"),
-            (#"(?:让|使|把|将)?(.+?)(?:做得|做的|变得|弄得|看上去|看起来|再)?(?:更|有点|太)?(?:高级感|高级|好看|精致|丑了?|难看|美观|有质感)(?:一?点|一些|点儿)?"#, "提升$1的视觉层次和质感"),
+            (#"(?:让|使|把|将)?(.+?)(?:做[得的]?|变得|弄得|看上去|看起来|再)?(?:更|有点|太)?(?:高级感|高级|好看|精致|丑了?|难看|美观|有质感)(?:一?点|一些|点儿)?"#, "提升$1的视觉层次和质感"),
             (#"(.+?)(?:太复杂了?|太多了?|(?:也太|有点|太|很)(?:拥)?挤了?|更简洁|简单点)"#, "减少$1中的冗余信息"),
             (#"(?:把|将)?(.+?)(?:精简|简化)(?:一下|一点)?"#, "删去$1中的冗余内容"),
             (#"(?:精简|简化)(?:一下)?(.+)"#, "压缩$1，突出必要信息"),
@@ -199,6 +200,7 @@ private struct Brief {
             (#"(?:如何|怎么|怎样|能不能)(.+)"#, "说明实现$1的可行步骤"),
             (#"(?:解释|讲解|介绍)(?:一下)?(.+)"#, "用通俗的语言说明$1"),
             (#"(?:看一?看|查一查|检查)(?:一下)?(?:哪里|哪儿)出了问题"#, "标出异常之处并解释判断依据"),
+            (#"(?:检查|排查|看一?看|看一下)(?:一下)?(.+?)(?:有没有不合理的地方|有什么坑|有什么风险|有哪些问题|有没有问题)"#, "审查「$1」的潜在风险，逐项指出依据、可能影响和修改建议"),
             (#"(?:检查|排查|看一?看|看一下)(?:一下)?(.+)"#, "找出$1中需要关注的问题并给出依据"),
             (#"(?:修复|修好|解决|修一下)(?:一下)?(.+)"#, "定位并消除$1的根因"),
             (#"(?:优化|改善|改进|调整|完善|修改|改)(?:一下|一点)?"#, "先找出当前最影响使用体验的问题，再针对它做改进"),
@@ -351,7 +353,13 @@ private extension Brief {
             return (goal, check)
         }
 
-        guard tasks.count == 1 else { return nil }
+        let context = tasks.dropFirst().compactMap(Self.contextualDetail)
+        guard context.count == tasks.count - 1 else { return nil }
+        let workflow = #"(?:梳理|理一理|理顺|捋一下|盘点|拆解|整理|设计)(?:一下|一遍)?(.{2,60}(?:流程|步骤|事项|安排|交接|待办|方案).{0,10})"#
+        if let subject = first.rewrite([(workflow, "$1")]) {
+            let goal = (["把\(subject)整理成可执行的步骤"] + context).joined(separator: "。")
+            return (goal, "按实际顺序交代每一步的动作。标出已知的前置条件和做完的标志，缺信息的地方单独注明。")
+        }
         let formats = [
             ("核对清单|任务清单|清单|待办表", "每项写清要做什么、怎样算完成。已知的负责人和截止时间照录。"),
             ("对照表|表格", "每行对应一条原始信息，同类内容用一致的列名，缺失值明确标出。"),
@@ -367,10 +375,57 @@ private extension Brief {
                 (#"(?:给|为)(.+?)"# + action + artifact, "围绕$1交付$2"),
                 (action + subject + artifact, "围绕$1交付$2")
             ]) {
-                return (goal, check)
+                return (([goal] + context).joined(separator: "。"), check)
             }
         }
         return nil
+    }
+
+    private static func contextualDetail(_ text: String) -> String? {
+        if let feedback = text.rewrite([
+            (#"(?:因为|由于)?(?:据)?[^，。]{0,16}?(?:用户|客户|同事|读者|测试人员|使用者|人)(?:都|也|已经|们)?(?:反馈|反映|提到|发现|说)[：:\s]*(.+)"#, "$1")
+        ]) {
+            let reported = feedback.matches("^(?:发什么返[回还]什么|发什么回什么|输入什么(?:就)?返回什么|直接返回原文|原样返回)$")
+                ? "输出都与原文相同" : feedback
+            return "反馈提到：\(reported)"
+        }
+        return text.rewrite([
+            (#"(?:因为|由于|原因是|背景是|背景[：:]|目前|现在|现状是|现状[：:])\s*(.+)"#, "当前情况是：$1"),
+            (#"(?:尽量(?:能够|能)?|希望(?:最终|能够|能)?|期望(?:能)?|最好(?:能)?|目标(?:是|[：:]))\s*(.+)"#, "期望结果是：$1"),
+            (#"(?:用来|用于|用途(?:是|[：:])|目的是|为了)\s*(.+)"#, "用途是：$1"),
+            (#"(?:为避免|避免|防止)(.+)"#, "需要防止的情况是：$1"),
+            (#"(?:如何|怎么|怎样)(.+)"#, "提出$1的具体方案"),
+            (#"(?:最后|最终|完成后)(?:请)?(?:用|交付|提供|给出?|输出|写|列出)(?:我)?\s*(.+)"#, "交付内容为：$1"),
+            (#"(?:请)?(?:想知道|想弄清|帮我查明|检查(?:一下|下)?|排查(?:一下|下)?|分析(?:一下|下)?)?(?:是)?(?:什么问题|什么原因|怎么回事|问题在哪|原因)"#, "说明问题出现的原因")
+        ])
+    }
+
+    func contextualReview(noChanges: Bool) -> (goal: String, evidence: String, evidenceID: String, verification: String, repair: Bool)? {
+        let header = tasks.first?.matches("^(?:bug *修复|修复 *bug|故障修复|问题修复)$") == true
+        let reviewTasks = header ? Array(tasks.dropFirst()) : tasks
+        guard let first = reviewTasks.first else { return nil }
+        let reviewAction = #"(?:先|再|只|仅)?(?:排查并修复|查明并修复|检查|排查|看一看|看看|看|查|分析|评估|审查|核对|核实)(?:一下|下)?\s*(.{2,90})"#
+        guard let subject = first.rewrite([(reviewAction, "$1")]) else { return nil }
+        let details = reviewTasks.dropFirst().compactMap(Self.contextualDetail)
+        guard !details.isEmpty, details.count == reviewTasks.count - 1 else { return nil }
+        let planOnly = limits.contains { $0.matches("^(?:先)?(?:只|仅)(?:给|输出|返回).*(?:方案|建议)") }
+        let repair = !noChanges && !planOnly && (header || first.matches("^(?:先)?(?:排查|查明)并修复"))
+        let diagnostic = repair || details.contains { $0.hasPrefix("反馈提到") || $0.matches("卡住|没反应|报错|偏差|故障|填错|说明问题出现的原因") }
+        let action = repair ? "找出并修复「\(subject)」中的问题" : "核查「\(subject)」"
+        let evidence: String
+        let verification: String
+        if diagnostic {
+            evidence = planOnly
+                ? "说明如何用现有样例对照预期与实际结果，并定位偏差最早出现的环节。"
+                : "先用现有样例复现，记录预期和实际结果，沿流程找到偏差最早出现的环节，给出判断依据。"
+            verification = repair
+                ? "修复根因后，用原样例和正常用例做回归测试，报告修复前后的结果。"
+                : "列出能区分成功和失败的验收用例及预期结果。"
+        } else {
+            evidence = "先从原始材料核对事实，把确认的结论和待核实的判断分开。"
+            verification = "检查交付内容是否逐项对应已有依据，并遵守指定格式。"
+        }
+        return (([action] + details).joined(separator: "。"), evidence, diagnostic ? "rootCause" : "raw", verification, repair)
     }
 
     func mediaCut() -> (goal: String, open: Bool)? {
@@ -486,7 +541,7 @@ private extension Brief {
                 topic.removeSubrange(match)
             }
             topic = topic.replacing(#"^(?:能不能|能否|是否|可不可以|先|再|仅|只|就|处理|排查|检查|定位|复现|分析|查看|查|看一看|看看|看|一下|修复|解决|修好|这个|那个|这次|这款|软件|程序|应用|让|把|将|为什么|是什么|怎么|如何)+"#, "")
-            topic = topic.replacing(#"(?:检查|一下|这个|这次|怎么|如何|为什么|原因|日志|问题|故障|现象|不要再发生|不要发生|防止|避免|不再|发生|出现|解决|处理|改好|修复|修好|修|复现|最小改动|最小|优化|的时候|期间|时|一直|突然|老是|总是|经常|再|又|就|会|的|并|了|掉|\s)+$"#, "").trimmed
+            topic = topic.replacing(#"(?:检查|一下|这个|这次|怎么|如何|为什么|原因|日志|问题|故障|现象|不要再发生|不要发生|防止|避免|不再|发生|出现|解决|处理|改好|修复|修好|修|复现|最小改动|最小|优化下?|的时候|期间|时|一直|突然|老是|总是|(?<=时)总|经常|再|又|就|会|的|并|了|掉|\s)+$"#, "").trimmed
             let timing = #"(?:之后|以后|后)(?:这个|该)?(?:应用程序|应用|程序|软件|系统)?$"#
             if topic.matches(timing) {
                 afterAction = true
@@ -607,25 +662,145 @@ enum OfflineTranslator {
         return Translation(title: "整理多项任务", body: body, referenceIDs: ids, referenceApplications: applications).addingPending(pending)
     }
 
+    private struct SpokenRule: Decodable {
+        let intent: String
+        let pattern: String
+        let context: String?
+        let goal: String
+        let method: String
+    }
+
+    // Both desktop clients ship the same inventory. Never read rules from the input directory.
+    private static let spokenRules: [SpokenRule] = {
+        guard let url = Bundle.main.url(forResource: "SpokenRules", withExtension: "json"),
+              let data = try? Data(contentsOf: url) else { return [] }
+        return (try? JSONDecoder().decode([SpokenRule].self, from: data)) ?? []
+    }()
+
+    // Read the situation and desired outcome together before interpreting short verbs.
+    private static func outcome(_ input: String, _ brief: Brief) -> Translation? {
+        let topic = brief.task
+        guard topic.matches("优化|改进|改善|提升|提高|扩大|减少|降低|降下来|降下去|降一点|变少|少一点|变好|解决|怎么办|咋办|怎么做|变多|增多|太高|越来越多|越来越少"),
+              !brief.tasks.contains(where: { $0.matches("^(?:对比|统计|只|仅|不要|不需要|不想|别|帮我写|写|起草|回复|解释|翻译|生成|把标题|修改标题|整理|分析.*(?:数据|报告)|列出|检查|排查|修复|做一|设计|总结|提取|为什么|为啥|找找原因|查明原因|先查原因|是什么原因)|「|“|[0-9]+ *[、.)]|另外|顺便|再帮我") }),
+              !input.matches("只输出|只返回|不要扩写|不推断|不分析|不要分析|不用分析|只改错别字") else { return nil }
+        var details = brief.tasks.filter { !$0.matches("^(?:能不能|请|帮我|能否|麻烦|想|再|可以|给我|稍微|需要)*(?:优化|改善|改进|调整|提升|改好|完善)(?:一下|下|一点|一些|它|这个)?$") }
+        guard let rule = spokenRules.first(where: { rule in
+            rule.pattern == "@outcome" && (rule.context.map { topic.matches($0) } ?? false)
+        }) else {
+            // The object can be in a different clause from the action.
+            guard details.count >= 2, details.count < brief.tasks.count,
+                  let index = details.firstIndex(where: { $0.matches("^(?:希望|想要|目标是|争取|最好能|需要|想)(?:能|可以|能够)?(?:让|使)?(.{2,})$|^(?:让|使)(.{2,})$") }) else { return nil }
+            let desired = details.remove(at: index).replacing("^(?:希望|想要|目标是|争取|最好能|需要|想)(?:能|可以|能够)?(?:让|使)?(.{2,})$|^(?:让|使)(.{2,})$", "$1$2")
+            guard let goal = brief.complete("以「\(desired)」为目标制定改进方案") else { return nil }
+            let draft = Translation(title: "制定改进方案", body: goal + "\n\n根据现状找出最影响目标的因素，说明判断依据。按优先级给出具体改动，逐项说明如何对照改动前后的效果。", referenceIDs: [])
+            return draft.isValid(for: input) ? draft.addingPending(details, label: "现状与要求") : nil
+        }
+        var goal = rule.goal
+        if rule.intent == "减少店铺差评" {
+            guard !topic.matches("增加差评|提高差评|让差评变多") else { return nil }
+            if !topic.matches("变多|增多|越来越多|增加|升高|上升") {
+                goal = "分析店铺收到差评的原因，提出减少差评的具体措施"
+            }
+            details.removeAll { $0.matches("^(?:(?:我们|我的|我家|这家)?(?:店铺|店里|店|网店)的?)?(?:最近|近期)?差评(?:变多|增加|增多|太多|越来越多)(?:了)?$|^(?:让|希望|想让|希望能让)?差评(?:变少|少一点|减少|降下来)(?:了)?$|^(?:如何|怎么|怎样)?(?:减少|降低)(?:店铺)?差评$") }
+        }
+        guard let lead = brief.complete(goal) else { return nil }
+        let output = Translation(title: rule.intent, body: lead + "\n\n" + rule.method, referenceIDs: [])
+        return output.isValid(for: input) ? output.addingPending(details, label: "现状与目标") : nil
+    }
+
+    // Classify each clause independently. An unrecognized detail stays with its task.
+    private static func fromSpeech(_ input: String, _ brief: Brief) -> Translation? {
+        guard !input.matches("只输出|只返回|不要扩写|别扩写|只改错别字|原样输出|一字不改|不要补充|不要追问|不追问|不用问|禁止提问|不要提问|直接给正文"),
+              !MatchingPolicy.assess(tasks: brief.tasks, limits: brief.limits, source: input).literal else { return nil }
+        var instructions: [String] = []
+        var details: [String] = []
+        var methods: [String] = []
+        var title = ""
+        let advice = spokenRules.first { $0.intent == "解决问题" }?.pattern
+        for part in brief.tasks {
+            let text = part.replacing("^(?:(?:你|您)?(?:能不能|能否|可不可以|可以|麻烦|请|帮我|给我|替我|帮忙|帮咱|我需要你|我希望你|我想让你|我想请你|想请你|劳烦|能帮我|帮我把|然后|顺便|再帮我|最好能|不妨) *)+", "").replacing("(?:可以吗|好不好|行吗|好吗|吗)$", "")
+            let isAdvice = advice.map { text.matches($0) } ?? false
+            guard !text.matches("^(?:不|别|只|禁止|无需|不要|保持|保留|避免|限制|先别|先不|暂不|最多|至少|目前|现在|因为|由于|希望|目标|想让|要求|最好|预算|时间|每天|每周|仅|必须|字数|面向|用途|对象|用来|用于|为了|注意|原样)"),
+                  let rule = spokenRules.first(where: { rule in
+                      (rule.pattern == "@advice" ? isAdvice : text.matches(rule.pattern)) && (rule.context.map { brief.task.matches($0) } ?? true)
+                  }) else {
+                details.append(part)
+                continue
+            }
+            let goal = rule.pattern == "@advice" ? rule.goal : text.replacing(rule.pattern, rule.goal)
+            if rule.intent == "解决问题", !instructions.isEmpty { continue }
+            if rule.intent == "解决问题", brief.tasks.count == 1 || brief.task.matches("^(?:这个|那个|这件事|这个东西|这里)(?:我)?(?:不太满意|不满意|不太好|不行|不好用)?，") { return nil }
+            if !instructions.contains(goal) { instructions.append(goal) }
+            if !methods.contains(rule.method) { methods.append(rule.method) }
+            title = rule.intent
+        }
+        guard !instructions.isEmpty, let lead = brief.complete(instructions.joined(separator: "。")) else { return nil }
+        let body = lead + "\n\n" + methods.joined(separator: "\n")
+        let draft = Translation(title: instructions.count == 1 ? title : "整理多项任务",
+                                body: body, referenceIDs: [])
+        // Only the newly written instruction counts towards the anti-echo check.
+        guard draft.isValid(for: input) else { return nil }
+        return draft.addingPending(details, label: "背景与要求")
+    }
+
+    // Keep explicit opt-outs, but ask for missing context when no safe rewrite is available.
     static func translate(_ input: String) -> Translation {
+        let result = compose(input)
+        guard result.disposition == .unchanged, !RewritePolicy.shouldReturnOriginal(input),
+              !input.matches("不追问|不要提问|不用问|直接给正文|只输出|勿追问") else { return result }
+        let brief = Brief(input)
+        if let action = brief.task.rewrite([
+            ("(?:把|将)(.+?)从 *([0-9.]+ *毫秒) *降到 *([0-9.]+ *毫秒)(?:就够|即可)?", "将$1耗时由 $2 降至 $3。固定测试环境和输入，对比优化前后的耗时并核对结果一致"),
+            ("(.{0,12}?)(?:要|想|准备)?(?:跟|和|向)(.{1,16}?)(?:聊聊|聊|谈谈|谈|提)(.+?)，(?:不知道|不清楚)?(?:怎么|如何|咋)(?:开口|说|表达|沟通|聊)(?:比较好|才好|合适|好)?", "为$1与$2讨论「$3」准备一段自然的开场白。说明如何提出诉求，再给出对方有顾虑时的回应示例"),
+            ("(.+?)，(?:不知道|不清楚)?(?:怎么|如何|咋)(?:开口|说|表达|沟通|聊)(?:比较好|才好|合适|好)?", "针对「$1」这件事，给我一段可以直接说的开场白，再说明如何自然地提出诉求，以及对方有顾虑时可以怎么回应"),
+            ("(?:想|打算|准备)?把(.+?)(?:弄成|做成|变成|改成)(.+?)，(?:送给|给)(.+)", "为$3制作$2，素材是$1。先给出内容顺序和一个示例，再列出制作步骤及需要补齐的素材"),
+            ("(?:我)?(?:打算|准备|计划|想要|想)?([^，]+?)，预算(?:是|只有|大概)?(.+?)，(?:给点建议|给些建议|该怎么办|怎么做|怎么安排|怎么规划)", "为「$1」拟一份可执行的方案。预算为$2，列出主要开支、优先顺序和第一步要验证的假设，标明估算依据"),
+            ("(?:想想|想一下|推荐一下|推荐|建议一下)?(.+?)(?:去哪儿|去哪|去哪里)玩(?:比较好|好)?", "推荐适合「$1」的游玩地点。先确认出发地、交通方式和可用时间，再按路程、费用和适合人群比较候选地点"),
+            ("(?:我)?(?:打算|准备|计划|想要|想)([^，]{3,80})", "围绕「$1」制定行动方案，列出第一步、需要的条件和判断是否完成的方法，缺少的信息单独列明"),
+            ("(?:给点建议|帮忙出主意|想想办法|支个招|出出主意|想想|想一下|出个主意)(.{3,80})", "针对「$1」提出可行的做法，分别说明适用条件、代价和可以立刻尝试的第一步"),
+            ("(.+?)，(?:给点建议|给些建议|有啥建议|怎么办|怎么搞|咋办|怎么弄|有什么办法|有啥办法|该怎么做|应该怎么做)", "针对「$1」给出具体建议。先说明可能的原因及判断依据，再按优先级列出可以尝试的步骤和检查效果的方法"),
+            ("(?:怎么|如何|怎样|咋)(.{3,80})", "说明实现「$1」的具体步骤，每一步写清前提、操作和预期结果，指出常见错误及排查办法")
+        ]), let body = brief.complete(action) {
+            let rewrite = Translation(title: "整理口述需求", body: body, referenceIDs: [])
+            if rewrite.isValid(for: input) { return rewrite }
+        }
+        if let spoken = fromSpeech(input, brief) { return spoken }
+        let question = input.matches("不太满意|不满意|优化|改进|改善|不好用|没效果|不太好") ? "你最想改善哪一点，怎样才算达到预期？"
+            : input.matches("报错|出错|失败|异常|故障|不正常|有问题|坏了") ? "原本期待看到什么结果，实际发生了什么？" : "你希望我根据这段内容做什么，最后交付什么结果？"
+        let answer = Translation(title: "需要补充", body: question, referenceIDs: [], disposition: .clarification)
+        return answer.isValid(for: input) ? answer : result
+    }
+
+    private static func compose(_ input: String) -> Translation {
         let original = input.trimmed
         guard !original.isEmpty else { return .unavailable }
         if RewritePolicy.shouldReturnOriginal(input) { return .unchanged(input) }
-        let report = RewritePolicy.clauses(original).joined(separator: "，")
-        if let regex = try? NSRegularExpression(pattern: "^(?:((?:bug *修复|修复 *bug|故障修复|问题修复))，)?(?:请)?(?:帮我)?(?:检查|排查|看|查|分析)(?:一下|下)?([^，]{2,60})，(?:有)?用户(?:反馈|反映|说)[：: ]*([^，]+)(?:，(?:请)?(?:检查|排查|看|查|分析)(?:一下|下)?(?:是)?(?:什么问题|什么原因|怎么回事|原因))?$", options: .caseInsensitive),
-           let m = regex.firstMatch(in: report, range: NSRange(report.startIndex..., in: report)),
-           let subject = Range(m.range(at: 2), in: report), let issue = Range(m.range(at: 3), in: report) {
-            let symptom = String(report[issue])
-            let detail = symptom.matches("^(?:发什么返[回还]什么|发什么回什么|输入什么返回什么|直接返回原文|原样返回)$") ? "无论输入什么内容，输出都与原文相同" : symptom
-            let repair = m.range(at: 1).location != NSNotFound
-            let body = "排查「\(report[subject])」的异常。用户反馈，\(detail)。\n\n先用用户提供的样例复现，记录预期结果和实际输出。沿输入、处理和结果展示逐步检查，指出最早出现偏差的位置，并给出支持判断的证据。" + (repair ? "修复根因后，用原样例和正常用例做回归测试，报告修复前后的结果。" : "")
-            let output = Translation(title: repair ? "排查并修复故障" : "定位故障原因", body: body, referenceIDs: [])
-            if output.isValid(for: original) { return output }
-        }
         let brief = Brief(original)
         let match = MatchingPolicy.assess(tasks: brief.tasks, limits: brief.limits, source: original)
+        if !match.literal, let review = brief.contextualReview(noChanges: match.noChanges), let goal = brief.complete(review.goal) {
+            let excerpts = [review.evidenceID: review.evidence, "goalOutcome": review.verification]
+            let ids = [review.evidenceID, "goalOutcome"]
+            var applications: [String: String] = [:]
+            for source in ReferenceLibrary.get(ids) {
+                if let excerpt = excerpts[source.id] { applications[source.id] = "「\(excerpt)」\n\(source.application)" }
+            }
+            let output = Translation(title: review.repair ? "排查并修复故障" : "明确检查目标",
+                                     body: goal + "\n\n" + review.evidence + review.verification,
+                                     referenceIDs: ids, referenceApplications: applications)
+            if output.isValid(for: original) { return output }
+        }
+        if !match.literal, let diagnosis = brief.task.rewrite([
+            ("(?:为什么|为啥|怎么)(?:我)?(?:每次)?(.{1,45}?)(?:都|总是|一直)?(?:这么|那么|很|特别)?慢", "定位「$1」耗时过长的原因。请按操作步骤分别计时，区分已验证的瓶颈和待验证的推测，给出判断依据"),
+            ("(.{1,50}?)(?:最近|运行起来|运行时|运行|用起来|用着|一直|老是|总是|特别|有点|很|太|非常|经常|又|偶尔){0,4}(?:卡顿|卡住|卡死|卡|慢|转圈|没反应|无响应)(?:了)?，(?:先|只)?(?:找找|找一下|找|查查|查一下|查|排查一下|排查|看看|分析一下|分析|定位)(?:一下)?(?:是什么|什么|下)?原因", "诊断「$1」响应迟缓的原因。先确认触发操作、环境和复现频率，再对各环节分别计时，区分已验证的瓶颈和待验证的猜测。列出每个判断的证据和下一步验证方法，先不修改代码"),
+            ("(.{1,50}?)(?:最近|老是|一直|总是|经常|有点|很|太){0,4}(转圈|没反应|无响应|卡住|卡顿|卡|慢)(?:了)?，(?:咋回事|怎么回事|什么原因|为什么|怎么排查)", "排查「$1」出现「$2」的原因。按可能性列出原因和对应的验证操作，说明每一步看到什么现象可以排除哪种可能"),
+            ("(?:发什么返[回还]什么|输入什么就?返回什么|发送什么就?返回什么)(?:，(?:完全|根本|都|就是)?(?:没[有做]?|不)(?:改写|变化|翻译))?", "排查改写工具的输出与输入完全相同的问题。用一条已知能改写的样例和一条自由口述对照测试，分别检查规则匹配、结果校验和界面显示，指出在哪一步退回原句及验证依据")
+        ]), let body = brief.complete(diagnosis) {
+            let report = Translation(title: "定位问题原因", body: body, referenceIDs: [])
+            if report.isValid(for: original) { return report }
+        }
         let candidate = rewrite(original, brief: brief, match: match)
         let valid = candidate.isValid(for: original)
+        if (!valid || candidate.referenceIDs.isEmpty), !match.literal, let outcome = outcome(original, brief) { return outcome }
         if valid && (candidate.disposition == .clarification || !candidate.referenceIDs.isEmpty) { return candidate }
         if !match.literal, !match.direct, let frame = brief.goalOutcome(), let goal = brief.complete(frame.goal),
            let reference = ReferenceLibrary.get(["goalOutcome"]).first {

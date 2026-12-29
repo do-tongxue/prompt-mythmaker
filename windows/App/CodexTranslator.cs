@@ -10,7 +10,7 @@ namespace PromptMythmaker.App;
 
 internal static class CodexTranslator
 {
-    private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(12);
+    internal static readonly TimeSpan Timeout = TimeSpan.FromSeconds(90);
     private static readonly UTF8Encoding Utf8 = new(false);
     private static readonly JsonSerializerOptions ResultFormat = new()
     {
@@ -65,16 +65,59 @@ internal static class CodexTranslator
         return null;
     }
 
-    public static Task<Translation> TranslateAsync(string input, CancellationToken cancellationToken)
+    // The shared setup instructions are static. Never copy a user's prompt or settings with them.
+    internal static string SetupPrompt()
+    {
+        using var resource = typeof(CodexTranslator).Assembly.GetManifestResourceStream("PixelPotato.AgentSetup.txt");
+        if (resource is null) return "";
+        using var reader = new StreamReader(resource, Encoding.UTF8);
+        return reader.ReadToEnd().Trim();
+    }
+
+    // Resolve on selection, without starting a process. Never replace a broken explicit choice.
+    internal sealed record Connection(string Kind, string Path, string[] Arguments)
+    {
+        internal string Name => Kind == "codex" ? "Codex" : "Agent";
+    }
+
+    internal static Connection? Installed(string? file = null, Func<string?>? find = null)
+    {
+        file ??= Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "PixelPotato", "agent.json");
+        if (!File.Exists(file))
+        {
+            var exe = (find ?? FindExecutable)();
+            return exe is not null && File.Exists(exe) ? new Connection("codex", exe, []) : null;
+        }
+        try
+        {
+            var c = JsonSerializer.Deserialize<Connection>(File.ReadAllText(file), ResultFormat);
+            if (c is null || c.Kind is not ("codex" or "standard") || string.IsNullOrWhiteSpace(c.Path)
+                || !Path.IsPathFullyQualified(c.Path) || !File.Exists(c.Path) || c.Arguments is null
+                || (c.Kind == "codex" && c.Arguments.Length > 0)
+                || (OperatingSystem.IsWindows() && !c.Path.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
+                || c.Arguments.Any(arg => arg is null || arg.Contains('\0') ||
+                    System.Text.RegularExpressions.Regex.IsMatch(arg, @"(?i)(?:^|[-_])(?:api[-_]?key|auth[-_]?token|password|secret)(?:=|\s|$)|^Bearer\s+|^sk-\w{10,}")))
+                return null;
+            return c;
+        }
+        catch (Exception ex) when (ex is JsonException or IOException or UnauthorizedAccessException)
+        {
+            return null;
+        }
+    }
+
+    public static Task<Translation> TranslateAsync(string input, CancellationToken cancellationToken, Connection? agent = null)
     {
         cancellationToken.ThrowIfCancellationRequested();
         if (RewritePolicy.ShouldReturnOriginal(input)) return Task.FromResult(Translation.Unchanged(input));
-        var executable = FindExecutable() ?? throw new InvalidOperationException("找不到本机的 Codex 命令。");
-        return RunAsync(executable, input, Timeout, cancellationToken);
+        agent ??= Installed() ?? throw new InvalidOperationException("未找到本机 Agent。");
+        return RunAsync(agent.Path, input, Timeout, cancellationToken, agent.Kind == "standard" ? agent.Arguments : null);
     }
 
     internal static async Task<Translation> RunAsync(
-        string executable, string input, TimeSpan timeout, CancellationToken cancellationToken)
+        string executable, string input, TimeSpan timeout, CancellationToken cancellationToken,
+        string[]? standardArguments = null)
     {
         if (string.IsNullOrWhiteSpace(input)) throw new ArgumentException("请输入要改写的内容。", nameof(input));
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
@@ -86,35 +129,55 @@ internal static class CodexTranslator
             var schemaPath = Path.Combine(directory.FullName, "schema.json");
             var instructionsPath = Path.Combine(directory.FullName, "instructions.txt");
             var responsePath = Path.Combine(directory.FullName, "response.json");
-            await File.WriteAllTextAsync(schemaPath, CreateSchema(), Utf8, token).ConfigureAwait(false);
-            await File.WriteAllTextAsync(instructionsPath, Instructions, Utf8, token).ConfigureAwait(false);
-
             using var process = new Process { StartInfo = CreateStartInfo(executable, directory.FullName) };
-            foreach (var argument in new[]
+            var standard = standardArguments is not null;
+            if (standardArguments is not null)
             {
-                "-a", "never", "exec", "--ephemeral", "--ignore-user-config", "--ignore-rules",
-                "--skip-git-repo-check", "--sandbox", "read-only",
-                "--disable", "shell_tool", "--disable", "unified_exec",
-                "--disable", "plugins", "--disable", "hooks", "--disable", "apps",
-                "--disable", "browser_use", "--disable", "computer_use", "--disable", "view_image",
-                "--disable", "image_generation", "--disable", "multi_agent", "--disable", "multi_agent_v2",
-                "--enable", "skip_host_skill_discovery", "-c", "project_doc_max_bytes=0",
-                "-c", "web_search=\"disabled\"", "-c", "model_reasoning_effort=\"low\"",
-                "-c", "model_instructions_file=" + TomlString(instructionsPath),
-                "--output-schema", schemaPath, "--output-last-message", responsePath, "-",
-            }) process.StartInfo.ArgumentList.Add(argument);
+                foreach (var arg in standardArguments) process.StartInfo.ArgumentList.Add(arg);
+            }
+            else
+            {
+                await File.WriteAllTextAsync(schemaPath, CreateSchema(), Utf8, token).ConfigureAwait(false);
+                await File.WriteAllTextAsync(instructionsPath, Instructions, Utf8, token).ConfigureAwait(false);
+
+                foreach (var argument in new[]
+                {
+                    "-a", "never", "exec", "--ephemeral", "--ignore-user-config", "--ignore-rules",
+                    "--skip-git-repo-check", "--sandbox", "read-only",
+                    "--disable", "shell_tool", "--disable", "unified_exec",
+                    "--disable", "plugins", "--disable", "hooks", "--disable", "apps",
+                    "--disable", "browser_use", "--disable", "computer_use", "--disable", "view_image",
+                    "--disable", "image_generation", "--disable", "multi_agent", "--disable", "multi_agent_v2",
+                    "--enable", "skip_host_skill_discovery", "-c", "project_doc_max_bytes=0",
+                    "-c", "web_search=\"disabled\"", "-c", "model_reasoning_effort=\"low\"",
+                    "-c", "model_instructions_file=" + TomlString(instructionsPath),
+                    "--output-schema", schemaPath, "--output-last-message", responsePath, "-",
+                }) process.StartInfo.ArgumentList.Add(argument);
+            }
 
             token.ThrowIfCancellationRequested();
-            if (!process.Start()) throw new InvalidOperationException("无法启动本机 Codex。");
+            if (!process.Start()) throw new InvalidOperationException("无法启动本机 Agent。");
             using var stop = token.Register(() => Stop(process));
             try
             {
+                using var output = standard ? new MemoryStream() : null;
                 await Task.WhenAll(
-                    process.StandardOutput.BaseStream.CopyToAsync(Stream.Null, token),
+                    standard ? CaptureAsync(process.StandardOutput.BaseStream, output!, token)
+                             : process.StandardOutput.BaseStream.CopyToAsync(Stream.Null, token),
                     process.StandardError.BaseStream.CopyToAsync(Stream.Null, token),
-                    WritePromptAsync(process, input, token),
+                    WritePromptAsync(process, input, token, standard),
                     process.WaitForExitAsync(token)).ConfigureAwait(false);
                 token.ThrowIfCancellationRequested();
+                if (standard && process.ExitCode == 0)
+                {
+                    var body = new UTF8Encoding(false, true).GetString(output!.ToArray()).Trim();
+                    if (body.StartsWith('{')) return Decode(body, input);
+                    var result = new Translation("联网翻译", body, []);
+                    if (body.Length == 0 || body.Contains((char)27) || body.StartsWith("ERROR:", StringComparison.OrdinalIgnoreCase)
+                        || body.StartsWith("```") || body.StartsWith('[') || !result.IsValidFor(input))
+                        throw new InvalidOperationException("Agent 未返回有效正文。");
+                    return result;
+                }
                 var response = new FileInfo(responsePath);
                 if (process.ExitCode != 0 || !response.Exists || response.Length > 256 * 1024)
                     throw new InvalidOperationException("Codex 改写失败，请检查登录或网络状态。");
@@ -127,7 +190,7 @@ internal static class CodexTranslator
         }
         catch (Exception) when (deadline.IsCancellationRequested && !cancellationToken.IsCancellationRequested)
         {
-            throw new TimeoutException("Codex 改写超时。");
+            throw new TimeoutException("联网翻译超时。");
         }
         catch (Exception) when (cancellationToken.IsCancellationRequested)
         {
@@ -159,12 +222,27 @@ internal static class CodexTranslator
         return info;
     }
 
-    private static async Task WritePromptAsync(Process process, string input, CancellationToken token)
+    private static async Task CaptureAsync(Stream source, MemoryStream output, CancellationToken token)
+    {
+        var buffer = new byte[8192];
+        int count;
+        while ((count = await source.ReadAsync(buffer, token)) > 0)
+        {
+            if (output.Length + count <= 256 * 1024) output.Write(buffer, 0, count);
+            else output.SetLength(256 * 1024 + 1);
+        }
+        if (output.Length > 256 * 1024) throw new InvalidOperationException("Agent 输出太长。");
+    }
+
+    private static async Task WritePromptAsync(Process process, string input, CancellationToken token, bool standard)
     {
         using var stdin = process.StandardInput;
         try
         {
             var prompt = JsonSerializer.Serialize(new { input = input.Trim() });
+            if (standard)
+                prompt = "把末尾 JSON 的 input 改写成可直接发给 AI 的中文提示词。只返回正文，不执行任务，不调用工具。保留原意、数值、引语和禁令。\n"
+                    + MatchingPolicy.Guidance + "\n" + ReferenceLibrary.Guidance + "\n待改写的原话\n" + prompt;
             await stdin.WriteAsync(prompt.AsMemory(), token).ConfigureAwait(false);
             await stdin.FlushAsync(token).ConfigureAwait(false);
         }

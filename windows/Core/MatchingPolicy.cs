@@ -127,8 +127,11 @@ public static class MatchingPolicy
     internal static Assessment Assess(IEnumerable<string> tasks, IEnumerable<string> limits, string? source = null)
     {
         var signals = new Signals(tasks, limits);
-        var literal = signals.Starts("(?:只做转写|只整理口述|原样输出|一字不改|只改错别字|逐字翻译|翻译|译成|翻成)")
-            || signals.Has("(?:翻译成|译成|翻成|翻译为)")
+        const string destination = "(?:翻译成|译成|翻成|翻译为)";
+        bool styleRequest = signals.Has(destination + "[^，。]{0,40}(?:样式|风格|口吻|写法|表达方式|提示词|自己的话|人话)");
+        bool translation = !styleRequest && (signals.Starts("(?:翻译(?!器|规则|功能|系统|质量|流程|模式|方法)|译成|翻成)")
+            || signals.Has(destination));
+        var literal = signals.Starts("(?:只做转写|只整理口述|原样输出|一字不改|只改错别字|逐字翻译)") || translation
             || signals.Scope("不要扩写|别扩写|不要补充|不要加任何");
         var direct = signals.ConcreteEdit
             || signals.Scope("""直接(?:写|回复|答复|出稿|输出|给|列|做|制作|起草)|先(?:给|列|输出|返回)(?:正文|草稿|成稿|回信|回复|大纲|PPT)|(?:别|不要|不用|不必|无需|不)(?:再)?(?:提问|追问|问我|问问题|确认|采访)|(?:只|仅)(?:要|给|输出|返回)(?:正文|成稿|回信|回复|大纲|PPT)""");

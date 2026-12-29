@@ -4,5 +4,6 @@ cd "$(dirname "$0")/.."
 temp="$(mktemp -d "${TMPDIR:-/tmp}/v1-tests.XXXXXX")"
 trap 'rm -rf "$temp"' EXIT
 xcrun swiftc -module-cache-path "${TMPDIR:-/tmp}/pixel-potato-swift-modules" \
-    Translation.swift OfflineTranslator.swift Tests/TranslationTests.swift -o "$temp/checks"
+    Translation.swift OfflineTranslator.swift TranslationAgent.swift CodexTranslator.swift Tests/TranslationTests.swift -o "$temp/checks"
+cp SpokenRules.json 联网配置提示词.txt README.md Tests/SpokenCases.json "$temp/"
 "$temp/checks"

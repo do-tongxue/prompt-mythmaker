@@ -27,24 +27,26 @@
         <TextBlock Text="（土豆姐版）提示词翻译器" FontSize="11" Foreground="{StaticResource MutedBrush}"
                    VerticalAlignment="Center" />
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-          <Button x:Name="ModeButton" Content="本机改写 ▾" Style="{StaticResource QuietButton}" FontSize="11"
+          <Button x:Name="ModeButton" Content="本地 ▾" Style="{StaticResource QuietButton}" FontSize="11"
                   Padding="7,0" Margin="0,0,4,0" Click="ShowModes" shell:WindowChrome.IsHitTestVisibleInChrome="True"
                   ToolTip="选择改写方式" AutomationProperties.Name="改写方式">
             <Button.ContextMenu>
               <ContextMenu Placement="Bottom">
-                <MenuItem x:Name="LocalModeItem" Header="本机改写" IsCheckable="True" IsChecked="True" Click="ChooseLocalMode" />
-                <MenuItem x:Name="OnlineModeItem" Header="Codex 联网（发送输入）" IsCheckable="True" Click="ChooseOnlineMode" />
+                <MenuItem x:Name="LocalModeItem" Header="本地" IsCheckable="True" IsChecked="True" Click="ChooseLocalMode" />
+                <MenuItem x:Name="OnlineModeItem" Header="联网" IsCheckable="True" Click="ChooseOnlineMode" />
+                <Separator />
+                <MenuItem Header="复制联网配置提示词" Click="CopyAgentSetup" />
               </ContextMenu>
             </Button.ContextMenu>
           </Button>
           <Button x:Name="PinButton" Content="&#xE718;" FontFamily="Segoe MDL2 Assets" FontSize="12" Width="29" Padding="0"
-                  Style="{StaticResource QuietButton}" Click="TogglePin" ToolTip="窗口置顶 · Ctrl+Shift+P"
+                  Style="{StaticResource QuietButton}" Click="TogglePin" ToolTip="窗口置顶"
                   AutomationProperties.Name="窗口置顶" shell:WindowChrome.IsHitTestVisibleInChrome="True" />
           <Button Content="&#xE921;" FontFamily="Segoe MDL2 Assets" FontSize="10" Width="29" Padding="0"
                   Style="{StaticResource QuietButton}" Click="MinimizeWindow" ToolTip="最小化"
                   AutomationProperties.Name="最小化" shell:WindowChrome.IsHitTestVisibleInChrome="True" />
           <Button Content="&#xE8BB;" FontFamily="Segoe MDL2 Assets" FontSize="11" Width="29" Padding="0"
-                  Style="{StaticResource QuietButton}" Click="CloseWindow" ToolTip="关闭 · Alt+F4"
+                  Style="{StaticResource QuietButton}" Click="CloseWindow" ToolTip="关闭"
                   AutomationProperties.Name="关闭窗口" shell:WindowChrome.IsHitTestVisibleInChrome="True" />
         </StackPanel>
       </Grid>
@@ -56,7 +58,7 @@
           <ColumnDefinition Width="76" />
         </Grid.ColumnDefinitions>
         <Button x:Name="MicButton" Width="38" Height="36" Padding="0" HorizontalAlignment="Left"
-                Style="{StaticResource QuietButton}" Click="ToggleMic" ToolTip="普通话听写 · Ctrl+Shift+D"
+                Style="{StaticResource QuietButton}" Click="ToggleMic" ToolTip="普通话听写"
                 AutomationProperties.Name="开始中文听写">
           <Grid Width="22" Height="20">
             <Path x:Name="MicWave" Data="M 3,8 L 3,12 M 7,5 L 7,15 M 11,2 L 11,18 M 15,5 L 15,15 M 19,8 L 19,12"
@@ -93,6 +95,8 @@
       <DockPanel x:Name="StatusRow" Grid.Row="2" Margin="58,0,30,8" LastChildFill="True" Visibility="Collapsed">
         <Button x:Name="UseLocalButton" Content="先用本机" DockPanel.Dock="Right" Style="{StaticResource QuietButton}"
                 FontSize="12" Padding="8,1" Visibility="Collapsed" Click="UseLocalClick" />
+        <Button x:Name="CopySetupButton" Content="复制配置提示词" DockPanel.Dock="Right" Style="{StaticResource QuietButton}"
+                FontSize="12" Padding="8,4" Margin="10,0,0,0" Visibility="Collapsed" Click="CopyAgentSetup" />
         <TextBlock x:Name="StatusText" FontSize="12" VerticalAlignment="Center" TextWrapping="Wrap"
                    Foreground="{StaticResource AccentBrush}" AutomationProperties.LiveSetting="Polite" />
       </DockPanel>
@@ -114,12 +118,12 @@
           <Grid Grid.Row="1" Margin="0,10,0,0">
             <Button x:Name="ReferencesButton" Content="参考 ···" Style="{StaticResource QuietButton}"
                     Visibility="Collapsed" Click="ToggleReferences" HorizontalAlignment="Left"
-                    AutomationProperties.Name="查看参考和改写依据" ToolTip="查看参考 · Ctrl+R" />
+                    AutomationProperties.Name="查看参考和改写依据" ToolTip="查看参考" />
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
               <Button x:Name="EditButton" Content="编辑原句" Margin="0,0,8,0" Style="{StaticResource QuietButton}"
-                      Click="RestoreOriginal" ToolTip="找回原句 · Ctrl+Shift+E" />
+                      Click="RestoreOriginal" ToolTip="找回原句" />
               <Button x:Name="CopyButton" Content="复制提示词" Style="{StaticResource ActionButton}" Click="CopyClick"
-                      ToolTip="复制提示词 · Ctrl+Shift+C" />
+                      ToolTip="复制提示词" />
             </StackPanel>
           </Grid>
         </Grid>

@@ -23,6 +23,7 @@ public partial class MainWindow : Window
     private CancellationTokenSource? speech;
     private TextComposition? composition;
     private bool compositionEnding;
+    private CodexTranslator.Connection? agent = CodexTranslator.Installed();
     private bool online;
     private bool recognizing;
     private bool updatingInput;
@@ -35,6 +36,7 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        UpdateAgentHint();
         statusTimer.Tick += (_, _) => SetStatus(null);
         InputBox.AddHandler(TextCompositionManager.PreviewTextInputStartEvent,
             new TextCompositionEventHandler(OnCompositionChanging), true);
@@ -94,38 +96,6 @@ public partial class MainWindow : Window
             args.Handled = true;
             if (!args.IsRepeat)
                 await SubmitAsync();
-        }
-        else if (modifiers == ModifierKeys.Control && args.Key == Key.N)
-        {
-            args.Handled = true;
-            Reset();
-        }
-        else if (modifiers == ModifierKeys.Control && args.Key == Key.R)
-        {
-            args.Handled = true;
-            ToggleReferences();
-        }
-        else if (modifiers == (ModifierKeys.Control | ModifierKeys.Shift))
-        {
-            switch (args.Key)
-            {
-                case Key.C:
-                    args.Handled = true;
-                    await CopyAsync();
-                    break;
-                case Key.D:
-                    args.Handled = true;
-                    await ToggleDictationAsync();
-                    break;
-                case Key.E:
-                    args.Handled = true;
-                    RestoreOriginal();
-                    break;
-                case Key.P:
-                    args.Handled = true;
-                    SetPinned(!Topmost);
-                    break;
-            }
         }
     }
 
@@ -197,27 +167,34 @@ public partial class MainWindow : Window
         var token = attempt.Token;
         ReferencesPopup.IsOpen = false;
         Refresh();
-        SetStatus(callOnline ? "Codex 正在改写…" : "正在改写…", allowLocal: callOnline);
+        SetStatus(callOnline ? "正在联网翻译…" : "正在改写…", allowLocal: callOnline);
         var intake = Animate && playIntake;
         if (intake)
             PlayWordFlight(source, towardMascot: true);
         var animation = intake ? Task.Delay(220, token) : Task.CompletedTask;
         var request = source.Trim();
+        var failedOnline = false;
         var notice = usedLocal ? "已用本机改写。" : null;
         try
         {
             Translation output;
-            if (callOnline)
+            if (callOnline && agent is not null)
             {
                 try
                 {
-                    output = await CodexTranslator.TranslateAsync(request, token);
+                    output = await CodexTranslator.TranslateAsync(request, token, agent);
+                    if (output.Disposition == Disposition.Unchanged && !RewritePolicy.ShouldReturnOriginal(request))
+                    {
+                        notice = "联网未改写，已使用本机规则。";
+                        output = await Task.Run(() => OfflineTranslator.Translate(request), token);
+                    }
                 }
                 catch (Exception) when (!token.IsCancellationRequested)
                 {
                     UseLocalButton.Visibility = Visibility.Collapsed;
-                    SetStatus("Codex 暂不可用，正在使用本机规则…");
-                    notice = "Codex 暂不可用，已用本机改写。";
+                    SetStatus("联网暂不可用，正在使用本机规则…");
+                    failedOnline = true;
+                    notice = "联网未完成，已转为本地翻译。可检查登录，或复制配置提示词发给你的 Agent。";
                     output = await Task.Run(() => OfflineTranslator.Translate(request), token);
                 }
             }
@@ -231,10 +208,10 @@ public partial class MainWindow : Window
             rewrite = null;
             if (output.Disposition == Disposition.Unchanged || !output.IsValidFor(source))
                 output = Translation.Unchanged(source);
-            if (output.Disposition == Disposition.Unchanged && !RewritePolicy.ShouldReturnOriginal(source))
+            if (!failedOnline && output.Disposition == Disposition.Unchanged && !RewritePolicy.ShouldReturnOriginal(source))
                 notice = "未找到合适的改写，已保留原句。可补充用途或期望的结果。";
             PresentResult(output, source);
-            SetStatus(notice, dismiss: true);
+            SetStatus(notice, dismiss: !failedOnline, offerSetup: failedOnline);
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested)
         {
@@ -488,15 +465,36 @@ public partial class MainWindow : Window
 
     private void ChooseLocalMode(object sender, RoutedEventArgs args) => SetMode(false);
 
+    private void UpdateAgentHint()
+    {
+        OnlineModeItem.ToolTip = agent is null ? "查看如何连接你自己的 Agent" :
+            $"提交时将本次原话交给 {agent.Name}，可能消耗账号额度";
+    }
+
     private void ChooseOnlineMode(object sender, RoutedEventArgs args)
     {
-        if (online || CodexTranslator.FindExecutable() is not null)
-            SetMode(true);
-        else
+        agent = CodexTranslator.Installed();
+        UpdateAgentHint();
+        SetMode(agent is not null);
+        if (agent is null)
+            SetStatus("联网翻译使用你自己的账号。\n复制提示词发给你的 Agent，配好后再点「联网」。",
+                offerSetup: true);
+    }
+
+    private void CopyAgentSetup(object sender, RoutedEventArgs args)
+    {
+        var prompt = CodexTranslator.SetupPrompt();
+        if (prompt.Length > 0)
         {
-            SetMode(false);
-            SetStatus("未找到 Windows Codex CLI。请安装并登录后再切换。", dismiss: true);
+            try
+            {
+                Clipboard.SetText(prompt, TextDataFormat.UnicodeText);
+                SetStatus("已复制。请发给能操作这台电脑的 Agent，配置完成后再点「联网」。");
+                return;
+            }
+            catch (ExternalException) { SetStatus("剪贴板正被占用，请重试。", offerSetup: true); return; }
         }
+        SetStatus("请从项目说明中复制联网配置提示词。");
     }
 
     private void SetMode(bool enabled)
@@ -504,8 +502,8 @@ public partial class MainWindow : Window
         online = enabled;
         LocalModeItem.IsChecked = !online;
         OnlineModeItem.IsChecked = online;
-        ModeButton.Content = online ? "Codex 联网 ▾" : "本机改写 ▾";
-        SetStatus(online ? "改写时会向 Codex 发送本次原句，使用已登录账号的额度。" : null, dismiss: true);
+        ModeButton.Content = online ? "联网 ▾" : "本地 ▾";
+        SetStatus(online ? $"提交时会向 {agent?.Name} 发送本次原话，可能消耗账号额度。" : null, dismiss: true);
         InputBox.Focus();
     }
 
@@ -601,7 +599,7 @@ public partial class MainWindow : Window
 
     private void OnReferenceKeyDown(object sender, KeyEventArgs args)
     {
-        if (args.Key == Key.Escape || (args.Key == Key.R && Keyboard.Modifiers == ModifierKeys.Control))
+        if (args.Key == Key.Escape)
         {
             args.Handled = true;
             HideReferences();
@@ -636,7 +634,7 @@ public partial class MainWindow : Window
         MicStop.Visibility = ShowIf(recording && !recognizing);
         MicBusy.Visibility = ShowIf(recognizing);
         MicButton.IsEnabled = !running && !recognizing;
-        MicButton.ToolTip = recording ? "结束听写 · Ctrl+Shift+D" : "普通话听写 · Ctrl+Shift+D";
+        MicButton.ToolTip = recording ? "结束听写" : "普通话听写";
         AutomationProperties.SetName(MicButton, recognizing ? "正在识别" : recording ? "结束听写" : "开始中文听写");
         ModeButton.IsEnabled = !running && !recording;
         InputBox.IsReadOnly = recording;
@@ -650,11 +648,12 @@ public partial class MainWindow : Window
         Placeholder.Visibility = ShowIf(InputBox.Text.Length == 0 && !Composing);
     }
 
-    private void SetStatus(string? message, bool dismiss = false, bool allowLocal = false)
+    private void SetStatus(string? message, bool dismiss = false, bool allowLocal = false, bool offerSetup = false)
     {
         statusTimer.Stop();
         StatusText.Text = message ?? "";
         UseLocalButton.Visibility = ShowIf(allowLocal);
+        CopySetupButton.Visibility = ShowIf(offerSetup);
         StatusRow.Visibility = ShowIf(message is not null || allowLocal);
         if (message is not null)
         {
@@ -725,7 +724,7 @@ public partial class MainWindow : Window
         Topmost = pinned;
         PinButton.Content = pinned ? "\uE77A" : "\uE718";
         PinButton.Foreground = (Brush)FindResource(pinned ? "AccentBrush" : "TextBrush");
-        PinButton.ToolTip = pinned ? "取消置顶 · Ctrl+Shift+P" : "窗口置顶 · Ctrl+Shift+P";
+        PinButton.ToolTip = pinned ? "取消置顶" : "窗口置顶";
         AutomationProperties.SetName(PinButton, pinned ? "取消置顶" : "窗口置顶");
     }
 

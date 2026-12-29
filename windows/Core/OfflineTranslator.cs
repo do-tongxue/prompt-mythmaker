@@ -10,7 +10,109 @@ public static class OfflineTranslator
     private const string RootCause = "找出所有会进入同一异常状态的路径，修掉共同根因";
     private const string CrashMethod = "先复现这次闪退，" + RootCause + "。用回归测试验证原来的操作在修复前会触发闪退，修复后这些路径都能正常完成。";
 
+    private sealed record SpokenRule(string Intent, string Pattern, string Goal, string Method, string? Context);
+    private static readonly Lazy<SpokenRule[]> SpokenRules = new(() =>
+    {
+        using var stream = typeof(OfflineTranslator).Assembly.GetManifestResourceStream("SpokenRules.json");
+        return stream is null ? [] : System.Text.Json.JsonSerializer.Deserialize<SpokenRule[]>(stream,
+            new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? [];
+    });
+
+    private static Translation? Outcome(string input, Brief brief)
+    {
+        var topic = brief.Task;
+        if (!topic.Matches("优化|改进|改善|提升|提高|扩大|减少|降低|降下来|降下去|降一点|变少|少一点|变好|解决|怎么办|咋办|怎么做|变多|增多|太高|越来越多|越来越少") || brief.Tasks.Any(part => part.Matches("^(?:对比|统计|只|仅|不要|不需要|不想|别|帮我写|写|起草|回复|解释|翻译|生成|把标题|修改标题|整理|分析.*(?:数据|报告)|列出|检查|排查|修复|做一|设计|总结|提取|为什么|为啥|找找原因|查明原因|先查原因|是什么原因)|「|“|[0-9]+ *[、.)]|另外|顺便|再帮我")) ||
+            input.Matches("只输出|只返回|不要扩写|不推断|不分析|不要分析|不用分析|只改错别字")) return null;
+        var rule = SpokenRules.Value.FirstOrDefault(r => r.Pattern == "@outcome" && r.Context != null && topic.Matches(r.Context));
+        var details = brief.Tasks.Where(part => !part.Matches("^(?:能不能|请|帮我|能否|麻烦|想|再|可以|给我|稍微|需要)*(?:优化|改善|改进|调整|提升|改好|完善)(?:一下|下|一点|一些|它|这个)?$")).ToList();
+        if (rule is null)
+        {
+            const string target = "^(?:希望|想要|目标是|争取|最好能|需要|想)(?:能|可以|能够)?(?:让|使)?(.{2,})$|^(?:让|使)(.{2,})$";
+            if (details.Count < 2 || details.Count == brief.Tasks.Count) return null;
+            int index = details.FindIndex(part => part.Matches(target));
+            if (index < 0) return null;
+            var desired = details[index].Replacing(target, "$1$2");
+            details.RemoveAt(index);
+            var instruction = brief.Complete($"以「{desired}」为目标制定改进方案");
+            if (instruction is null) return null;
+            var draft = new Translation("制定改进方案", instruction + "\n\n根据现状找出最影响目标的因素，说明判断依据。按优先级给出具体改动，逐项说明如何对照改动前后的效果。", []);
+            return draft.IsValidFor(input) ? draft.AddingPending(details, "现状与要求") : null;
+        }
+        var goal = rule.Goal;
+        if (rule.Intent == "减少店铺差评")
+        {
+            if (topic.Matches("增加差评|提高差评|让差评变多")) return null;
+            if (!topic.Matches("变多|增多|越来越多|增加|升高|上升"))
+                goal = "分析店铺收到差评的原因，提出减少差评的具体措施";
+            details.RemoveAll(part => part.Matches("^(?:(?:我们|我的|我家|这家)?(?:店铺|店里|店|网店)的?)?(?:最近|近期)?差评(?:变多|增加|增多|太多|越来越多)(?:了)?$|^(?:让|希望|想让|希望能让)?差评(?:变少|少一点|减少|降下来)(?:了)?$|^(?:如何|怎么|怎样)?(?:减少|降低)(?:店铺)?差评$"));
+        }
+        if (brief.Complete(goal) is not { } lead) return null;
+        var output = new Translation(rule.Intent, lead + "\n\n" + rule.Method, []);
+        return output.IsValidFor(input) ? output.AddingPending(details, "现状与目标") : null;
+    }
+
+    private static Translation? FromSpeech(string input, Brief brief)
+    {
+        if (input.Matches("只输出|只返回|不要扩写|别扩写|只改错别字|原样输出|一字不改|不要补充|不要追问|不追问|不用问|禁止提问|不要提问|直接给正文") || Assess(brief.Tasks, brief.Limits, input).Literal) return null;
+        var instructions = new List<string>();
+        var details = new List<string>();
+        var methods = new List<string>();
+        var title = "";
+        var advice = SpokenRules.Value.FirstOrDefault(rule => rule.Intent == "解决问题")?.Pattern;
+        foreach (var part in brief.Tasks)
+        {
+            var text = part.Replacing("^(?:(?:你|您)?(?:能不能|能否|可不可以|可以|麻烦|请|帮我|给我|替我|帮忙|帮咱|我需要你|我希望你|我想让你|我想请你|想请你|劳烦|能帮我|帮我把|然后|顺便|再帮我|最好能|不妨) *)+", "").Replacing("(?:可以吗|好不好|行吗|好吗|吗)$", "");
+            bool isAdvice = advice != null && text.Matches(advice);
+            var rule = text.Matches("^(?:不|别|只|禁止|无需|不要|保持|保留|避免|限制|先别|先不|暂不|最多|至少|目前|现在|因为|由于|希望|目标|想让|要求|最好|预算|时间|每天|每周|仅|必须|字数|面向|用途|对象|用来|用于|为了|注意|原样)") ? null : SpokenRules.Value.FirstOrDefault(r =>
+                (r.Pattern == "@advice" ? isAdvice : text.Matches(r.Pattern)) && (r.Context is null || brief.Task.Matches(r.Context)));
+            if (rule is null)
+            {
+                details.Add(part);
+                continue;
+            }
+            var goal = rule.Pattern == "@advice" ? rule.Goal : text.Replacing(rule.Pattern, rule.Goal);
+            if (rule.Intent == "解决问题" && instructions.Count != 0) continue;
+            if (rule.Intent == "解决问题" && (brief.Tasks.Count == 1 || brief.Task.Matches("^(?:这个|那个|这件事|这个东西|这里)(?:我)?(?:不太满意|不满意|不太好|不行|不好用)?，"))) return null;
+            if (!instructions.Contains(goal)) instructions.Add(goal);
+            if (!methods.Contains(rule.Method)) methods.Add(rule.Method);
+            title = rule.Intent;
+        }
+        if (instructions.Count == 0 || brief.Complete(string.Join("。", instructions)) is not { } lead) return null;
+        var body = lead + "\n\n" + string.Join("\n", methods);
+        var draft = new Translation(instructions.Count == 1 ? title : "整理多项任务", body, []);
+        return draft.IsValidFor(input) ? draft.AddingPending(details, "背景与要求") : null;
+    }
+
     public static Translation Translate(string input)
+    {
+        var result = Compose(input);
+        if (result.Disposition != Disposition.Unchanged || RewritePolicy.ShouldReturnOriginal(input) ||
+            input.Matches("不追问|不要提问|不用问|直接给正文|只输出|勿追问")) return result;
+        var brief = new Brief(input);
+        if (brief.Task.Rewrite(
+            ("(?:把|将)(.+?)从 *([0-9.]+ *毫秒) *降到 *([0-9.]+ *毫秒)(?:就够|即可)?", "将$1耗时由 $2 降至 $3。固定测试环境和输入，对比优化前后的耗时并核对结果一致"),
+            ("(.{0,12}?)(?:要|想|准备)?(?:跟|和|向)(.{1,16}?)(?:聊聊|聊|谈谈|谈|提)(.+?)，(?:不知道|不清楚)?(?:怎么|如何|咋)(?:开口|说|表达|沟通|聊)(?:比较好|才好|合适|好)?", "为$1与$2讨论「$3」准备一段自然的开场白。说明如何提出诉求，再给出对方有顾虑时的回应示例"),
+            ("(.+?)，(?:不知道|不清楚)?(?:怎么|如何|咋)(?:开口|说|表达|沟通|聊)(?:比较好|才好|合适|好)?", "针对「$1」这件事，给我一段可以直接说的开场白，再说明如何自然地提出诉求，以及对方有顾虑时可以怎么回应"),
+            ("(?:想|打算|准备)?把(.+?)(?:弄成|做成|变成|改成)(.+?)，(?:送给|给)(.+)", "为$3制作$2，素材是$1。先给出内容顺序和一个示例，再列出制作步骤及需要补齐的素材"),
+            ("(?:我)?(?:打算|准备|计划|想要|想)?([^，]+?)，预算(?:是|只有|大概)?(.+?)，(?:给点建议|给些建议|该怎么办|怎么做|怎么安排|怎么规划)", "为「$1」拟一份可执行的方案。预算为$2，列出主要开支、优先顺序和第一步要验证的假设，标明估算依据"),
+            ("(?:想想|想一下|推荐一下|推荐|建议一下)?(.+?)(?:去哪儿|去哪|去哪里)玩(?:比较好|好)?", "推荐适合「$1」的游玩地点。先确认出发地、交通方式和可用时间，再按路程、费用和适合人群比较候选地点"),
+            ("(?:我)?(?:打算|准备|计划|想要|想)([^，]{3,80})", "围绕「$1」制定行动方案，列出第一步、需要的条件和判断是否完成的方法，缺少的信息单独列明"),
+            ("(?:给点建议|帮忙出主意|想想办法|支个招|出出主意|想想|想一下|出个主意)(.{3,80})", "针对「$1」提出可行的做法，分别说明适用条件、代价和可以立刻尝试的第一步"),
+            ("(.+?)，(?:给点建议|给些建议|有啥建议|怎么办|怎么搞|咋办|怎么弄|有什么办法|有啥办法|该怎么做|应该怎么做)", "针对「$1」给出具体建议。先说明可能的原因及判断依据，再按优先级列出可以尝试的步骤和检查效果的方法"),
+            ("(?:怎么|如何|怎样|咋)(.{3,80})", "说明实现「$1」的具体步骤，每一步写清前提、操作和预期结果，指出常见错误及排查办法")
+        ) is { } action && brief.Complete(action) is { } body)
+        {
+            var rewrite = new Translation("整理口述需求", body, []);
+            if (rewrite.IsValidFor(input)) return rewrite;
+        }
+        if (FromSpeech(input, brief) is { } spoken) return spoken;
+        var question = input.Matches("不太满意|不满意|优化|改进|改善|不好用|没效果|不太好") ? "你最想改善哪一点，怎样才算达到预期？"
+            : input.Matches("报错|出错|失败|异常|故障|不正常|有问题|坏了") ? "原本期待看到什么结果，实际发生了什么？" : "你希望我根据这段内容做什么，最后交付什么结果？";
+        var answer = new Translation("需要补充", question, [], disposition: Disposition.Clarification);
+        return answer.IsValidFor(input) ? answer : result;
+    }
+
+    private static Translation Compose(string input)
     {
         string original = input.Trim();
         if (original.Length == 0)
@@ -31,8 +133,25 @@ public static class OfflineTranslator
         }
         var brief = new Brief(original);
         var match = Assess(brief.Tasks, brief.Limits, original);
+        if (!match.Literal && brief.ReviewRequest(match.NoChanges) is { } review &&
+            brief.Complete(review.Goal) is { } reviewGoal)
+        {
+            var reviewed = new Translation(review.Repair ? "排查并修复故障" : "明确检查目标", reviewGoal + "\n\n" + review.Check, []);
+            if (reviewed.IsValidFor(original)) return reviewed;
+        }
+        if (!match.Literal && brief.Task.Rewrite(
+            ("(?:为什么|为啥|怎么)(?:我)?(?:每次)?(.{1,45}?)(?:都|总是|一直)?(?:这么|那么|很|特别)?慢", "定位「$1」耗时过长的原因。请按操作步骤分别计时，区分已验证的瓶颈和待验证的推测，给出判断依据"),
+            ("(.{1,50}?)(?:最近|运行起来|运行时|运行|用起来|用着|一直|老是|总是|特别|有点|很|太|非常|经常|又|偶尔){0,4}(?:卡顿|卡住|卡死|卡|慢|转圈|没反应|无响应)(?:了)?，(?:先|只)?(?:找找|找一下|找|查查|查一下|查|排查一下|排查|看看|分析一下|分析|定位)(?:一下)?(?:是什么|什么|下)?原因", "诊断「$1」响应迟缓的原因。先确认触发操作、环境和复现频率，再对各环节分别计时，区分已验证的瓶颈和待验证的猜测。列出每个判断的证据和下一步验证方法，先不修改代码"),
+            ("(.{1,50}?)(?:最近|老是|一直|总是|经常|有点|很|太){0,4}(转圈|没反应|无响应|卡住|卡顿|卡|慢)(?:了)?，(?:咋回事|怎么回事|什么原因|为什么|怎么排查)", "排查「$1」出现「$2」的原因。按可能性列出原因和对应的验证操作，说明每一步看到什么现象可以排除哪种可能"),
+            ("(?:发什么返[回还]什么|输入什么就?返回什么|发送什么就?返回什么)(?:，(?:完全|根本|都|就是)?(?:没[有做]?|不)(?:改写|变化|翻译))?", "排查改写工具的输出与输入完全相同的问题。用一条已知能改写的样例和一条自由口述对照测试，分别检查规则匹配、结果校验和界面显示，指出在哪一步退回原句及验证依据")
+        ) is { } diagnosis && brief.Complete(diagnosis) is { } diagnosisBody)
+        {
+            var diagnostic = new Translation("定位问题原因", diagnosisBody, []);
+            if (diagnostic.IsValidFor(original)) return diagnostic;
+        }
         var candidate = Rewrite(original, brief, match);
         bool valid = candidate.IsValidFor(original);
+        if ((!valid || candidate.ReferenceIds.Count == 0) && !match.Literal && Outcome(original, brief) is { } outcome) return outcome;
         if (valid && (candidate.Disposition == Disposition.Clarification || candidate.ReferenceIds.Count != 0))
             return candidate;
 

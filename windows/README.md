@@ -1,6 +1,6 @@
 # （土豆姐版）提示词翻译器 · Windows
 
-以 [GitHub 上的 Mac 0.5.0](https://github.com/do-tongxue/prompt-mythmaker/tree/d737f97) 为基准。面向 Windows 11 x64。
+土豆姐版，面向 Windows 11 x64。改写规则与同版本 Mac 版同步维护。
 
 ## 打开使用
 
@@ -11,16 +11,8 @@
 - 用「参考」查看实际用到的方法、相关片段和来源。复制操作取提示词正文。
 - 麦克风按钮开始或停止普通话听写，每段最多五分钟。语音在设备上识别，音频只在处理期间留在内存。需要在 Windows 设置中允许桌面应用访问麦克风。
 - 听写修复版自带 Windows x64 原生识别库，无需另装 Visual C++ Redistributable。使用时请完整解压，保留 models 和 runtimes 文件夹。
-- 在「改写方式」中可以选择「Codex 联网」。需先在 PowerShell 安装并登录 [官方 Codex CLI](https://learn.chatgpt.com/docs/codex/cli)。联网改写会发送输入文字、规则和方法摘要并使用该账号额度。超时或失败会回到本机规则。下次启动默认使用本机改写。
-
-| 快捷键 | 操作 |
-| --- | --- |
-| Ctrl+N | 清空 |
-| Ctrl+Shift+E | 找回原句 |
-| Ctrl+Shift+C | 复制提示词 |
-| Ctrl+R | 查看参考 |
-| Ctrl+Shift+P | 切换置顶 |
-| Ctrl+Shift+D | 开始或结束听写 |
+- 使用输入区的「本地 / 联网」选择翻译方式。默认本地，切换不发送内容。联网模式提交时调用本机接好的 Agent，可能消耗本人账号额度。连续输入沿用该模式，重新打开时恢复本地。最长等候 90 秒，可随时取消。
+- 如果尚未连接，点「联网」后选择「复制配置提示词」，发给能操作这台电脑的 AI 助手。配置完成后再点一次「联网」，不用重启。
 
 应用不建立提示词或录音历史。分发包未做 Windows 代码签名。
 
@@ -32,6 +24,6 @@
 .\windows\build.ps1
 ~~~
 
-构建脚本会执行和 Mac 0.5.2 的对照测试，发布到 **windows/dist/PromptMythmaker-0.5.2-win-x64.zip**。脚本会下载并校验听写模型。如果已有该文件，可以传入 **-ModelPath**。
+构建脚本先运行改写对照测试，再在 **windows/dist/** 生成压缩包。脚本会下载并校验听写模型。如果已有该文件，可以传入 **-ModelPath**。
 
-可单独执行 **dotnet run --project windows/Tests -c Release**。测试夹具来自 GitHub Mac 版提交 d737f97，包含标题、正文、处理方式和引用。在 Windows 电脑上启动时，可检查中文输入法、剪贴板、窗口置顶和缩放、断网录音、已登录的 Codex 调用和超时回退。
+可单独执行 **dotnet run --project windows/Tests -c Release**，核对改写正文、处理方式和引用。在 Windows 电脑上启动时，可检查中文输入法、剪贴板、窗口置顶和缩放、断网录音、模拟 CLI 调用和超时回退。

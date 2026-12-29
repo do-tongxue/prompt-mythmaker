@@ -221,3 +221,43 @@ final class ResultBackground: FlippedView {
             .draw(in: divider, angle: 0)
     }
 }
+
+/// Changing the selected mode never submits text.
+final class TranslationModePicker: FlippedView {
+    private let local = WidgetButton(.mode, "本地")
+    private let remote = WidgetButton(.mode, "联网")
+    var onSelect: ((Bool) -> Void)?
+    override init(frame: NSRect) {
+        super.init(frame:frame)
+        wantsLayer = true
+        layer?.cornerRadius = 15
+        layer?.backgroundColor = NSColor(white:0, alpha:0.14).cgColor
+        layer?.borderWidth = 0.6
+        layer?.borderColor = NSColor.glassText.withAlphaComponent(0.14).cgColor
+        for (i, button) in [local, remote].enumerated() {
+            button.frame = NSRect(x:3 + 47*i, y:3, width:47, height:24)
+            button.wantsLayer = true
+            button.layer?.cornerRadius = 12
+            button.layer?.masksToBounds = true
+            button.target = self
+            button.action = #selector(choose(_:))
+            addSubview(button)
+        }
+        local.toolTip = "在本机翻译，文字留在本机"
+    }
+    required init?(coder: NSCoder) { fatalError() }
+    @objc private func choose(_ sender: WidgetButton) {
+        if sender.isEnabled { onSelect?(sender === remote) }
+    }
+    func update(online:Bool, provider:String?, busy:Bool, offersSetup:Bool = false) {
+        local.isEnabled = !busy
+        remote.isEnabled = !busy && (provider != nil || offersSetup)
+        remote.toolTip = provider.map { "提交时将原话交给" + $0 + "，可能消耗账号额度" } ?? (offersSetup ? "查看如何连接你自己的 Agent" : "本机没有可用的翻译 Agent")
+        for b in [local,remote] {
+            let selected = (b === remote) == online
+            b.active = selected
+            b.layer?.backgroundColor = selected ? NSColor.coral.withAlphaComponent(0.17).cgColor : nil
+            b.setAccessibilityLabel(b.title + "翻译" + (selected ? "，已选中" : ""))
+        }
+    }
+}

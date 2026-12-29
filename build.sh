@@ -8,16 +8,10 @@ app="（土豆姐版）提示词翻译器.app"
 out="$stage/$app/Contents"
 mkdir -p "$out/MacOS" "$out/Resources"
 cp Info.plist "$out/"
-cp Avatar.png "$out/Resources/"
-codex_cli="/opt/homebrew/bin/codex"
-if [[ -x "$codex_cli" ]] &&
-    "$codex_cli" debug models --bundled > "$stage/models.json" 2>/dev/null &&
-    plutil -extract models json -o /dev/null "$stage/models.json"; then
-    cp "$stage/models.json" "$out/Resources/CodexModels.json"
-fi
+cp Avatar.png SpokenRules.json 联网配置提示词.txt "$out/Resources/"
 xcrun swiftc -parse-as-library -module-cache-path "$cache" -target arm64-apple-macosx13.0 -O \
     App.swift Visuals.swift Motion.swift ReferencePopover.swift Translation.swift OfflineTranslator.swift \
-    CodexTranslator.swift Dictation.swift -o "$out/MacOS/PixelPotato"
+    TranslationAgent.swift CodexTranslator.swift Dictation.swift -o "$out/MacOS/PixelPotato"
 xcrun swiftc -parse-as-library -module-cache-path "$cache" Artwork.swift -o "$stage/artwork"
 "$stage/artwork" Avatar.png "$out/Resources/AppIcon.icns"
 codesign --force --sign - "$stage/$app"

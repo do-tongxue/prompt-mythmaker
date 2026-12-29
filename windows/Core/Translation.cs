@@ -27,10 +27,10 @@ public sealed class Translation(
     public string Prompt => Body;
     private string? Pending { get; init; }
 
-    internal Translation AddingPending(List<string> items)
+    internal Translation AddingPending(List<string> items, string label = "待确认")
     {
         if (items.Count == 0) return this;
-        var note = "\n\n待确认：" + string.Join("；", items);
+        var note = "\n\n" + label + "：" + string.Join("；", items);
         return new Translation(Title, Body + note, ReferenceIds, ReferenceApplications) { Pending = note };
     }
 

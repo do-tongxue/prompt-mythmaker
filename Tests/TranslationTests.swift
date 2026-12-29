@@ -1,13 +1,49 @@
 import Foundation
 
 @main enum Checks {
-    static func main() {
+    static func main() throws {
+        let setup = AgentConfiguration.setupPrompt!
+        let readme = try String(contentsOf:Bundle.main.url(forResource:"README",withExtension:"md")!,encoding:.utf8)
+        precondition(readme.contains(setup) && setup.contains("PixelPotato/agent.json") && setup.contains("standard"))
+        let testDir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at:testDir,withIntermediateDirectories:true)
+        defer {try? FileManager.default.removeItem(at:testDir)}
+        let file = testDir.appendingPathComponent("agent.json")
+        let defaults = UserDefaults(suiteName:UUID().uuidString)!
+        func resolve(_ paths:[String] = []) -> AgentConfiguration? {
+            AgentConfiguration.installed(file:file,defaults:defaults,candidates:paths)
+        }
+        precondition(resolve() == nil)
+        let template = setup.split(separator:"\n").first { $0.hasPrefix("{") }!
+        let example = try JSONDecoder().decode(AgentConfiguration.self,from:Data(template.utf8))
+        precondition(example.kind == .codex && example.arguments.isEmpty)
+        let fake = AgentConfiguration(kind:.standard,path:"/usr/bin/false",arguments:[])
+        try JSONEncoder().encode(fake).write(to:file)
+        precondition(resolve() == fake)
+        try Data("{}".utf8).write(to:file)
+        precondition(resolve([fake.path]) == nil)
+        print("Setup prompt, missing CLI, live profile detection and invalid profile passed.")
+        let casesURL = Bundle.main.url(forResource: "SpokenCases", withExtension: "json")!
+        let cases = try JSONDecoder().decode([[String]].self, from: Data(contentsOf: casesURL))
+        for row in cases {
+            let response = OfflineTranslator.translate(row[0])
+            precondition(response.disposition == .rewritten && response.isValid(for: row[0])
+                && row.dropFirst().allSatisfy { response.body.contains($0) }, row[0] + " → " + response.body)
+        }
+        print("Spoken requests passed: \(cases.count)")
         precondition(OfflineTranslator.translate("做一份清单").disposition == .clarification)
         for request in ["帮我设计一个logo", "我想做一个记账软件", "帮我做一个旅行攻略"] {
             let result = OfflineTranslator.translate(request)
             precondition(result.disposition == .rewritten && result.isValid(for: request), request)
         }
         let multi: [(String, [String])] = [
+            ("这个程序有点卡，帮我找找原因", ["这个程序", "原因", "证据"]),
+            ("我这电脑最近老是转圈，咋回事啊", ["电脑", "转圈", "验证"]),
+            ("明天要跟老板聊涨工资，怎么开口比较好", ["老板", "涨工资", "开场白"]),
+            ("想把家里的旧照片弄成一本纪念册，送给爸妈", ["旧照片", "纪念册", "爸妈"]),
+            ("发什么返回什么，完全没有改写", ["输出", "输入", "检查"]),
+            ("我准备开一家咖啡店，预算5万，给点建议", ["咖啡店", "5万", "开支"]),
+            ("帮我想想周末带孩子去哪儿玩", ["周末", "孩子", "出发地"]),
             ("帮我设计一个logo，别用红色。帮我做一个记账软件", ["logo", "不得用红色", "记账软件"]),
             ("1. 帮我做个汇报 PPT\n2. 做一份清单\n3. 把保存按钮改成蓝色", ["PPT", "保存按钮", "蓝色", "待确认", "清单要用来核对什么"]),
             ("帮我回复这条私信，另外火星排班流程还得弄一弄", ["私信", "待确认", "火星排班流程还得弄一弄"]),
@@ -21,6 +57,11 @@ import Foundation
             precondition(result.disposition == .rewritten && result.isValid(for: request), request)
             precondition(phrases.allSatisfy { result.body.contains($0) }, result.body)
         }
+        for text in ["未解析的自由口述xyz", "这个东西我不太满意，你帮我想想办法"] {
+            let response = OfflineTranslator.translate(text)
+            precondition(response.disposition == .clarification && response.isValid(for: text), text)
+        }
+        precondition(!OfflineTranslator.translate("这个程序有点卡，帮我找找原因").body.contains("100 倍"))
         let report = "bug 修复\n请检查一下第一版的翻译器，有用户反馈发什么返回什么，检查下是什么问题？"
         let bug = OfflineTranslator.translate(report)
         precondition(bug.disposition == .rewritten && bug.isValid(for: report))
@@ -218,7 +259,7 @@ import Foundation
         check("为下周活动准备一份核对清单",["goalOutcome"],["下周活动","核对清单","怎样算完成"])
         check("把访谈反馈整理成一张对照表",["goalOutcome"],["访谈反馈","对照表","一条原始信息"])
         check("这次要确认展台电源够不够，最后给我一句明确结论，别改设备",["goalOutcome"],["展台电源","用一句话给出明确结论","保持设备不变"])
-        for input in ["早上好", "早上好！🌞", "🙂", "  早上好\n\n   ", "一段普通陈述。\n\n就先这样。", "原样返回：早上好", "未解析的自由口述xyz", "优化程序，中间这条无法解析xyz"] {
+        for input in ["早上好", "早上好！🌞", "🙂", "  早上好\n\n   ", "原样返回：早上好"] {
             let result = OfflineTranslator.translate(input)
             precondition(result.disposition == .unchanged && result.prompt == input, input)
             precondition(result.referenceIDs.isEmpty && result.isValid(for: input), input)

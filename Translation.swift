@@ -23,9 +23,9 @@ struct Translation: Codable {
     }
 
     private(set) var pending: String?
-    func addingPending(_ items: [String]) -> Translation {
+    func addingPending(_ items: [String], label: String = "待确认") -> Translation {
         guard !items.isEmpty else { return self }
-        let note = "\n\n待确认：" + items.joined(separator: "；")
+        let note = "\n\n" + label + "：" + items.joined(separator: "；")
         var result = Translation(title: title, body: body + note, referenceIDs: referenceIDs,
                                  referenceApplications: referenceApplications)
         result.pending = note
@@ -270,8 +270,9 @@ enum MatchingPolicy {
 
     static func assess(tasks: [String], limits: [String], source: String? = nil) -> Assessment {
         let signals = Signals(tasks: tasks, limits: limits)
-        let literal = signals.starts("(?:只做转写|只整理口述|原样输出|一字不改|只改错别字|逐字翻译|翻译|译成|翻成)")
-            || signals.has("(?:翻译成|译成|翻成|翻译为)")
+        let translationAction = signals.starts("逐字翻译|翻译(?!器|规则|功能|模式|引擎|流程|质量|结果|版本)")
+            || signals.has(#"(?:翻译成|译成|翻成|翻译为)\s*(?:中文|英文|简体中文|繁体中文|普通话|粤语|English|French|German|Spanish|Japanese|Korean|[\p{Han}]{1,14}[语文](?=[，,。；;]|$))"#)
+        let literal = translationAction || signals.starts("只做转写|只整理口述|原样输出|一字不改|只改错别字")
             || signals.scope("不要扩写|别扩写|不要补充|不要加任何")
         let direct = signals.concreteEdit
             || signals.scope(#"直接(?:写|回复|答复|出稿|输出|给|列|做|制作|起草)|先(?:给|列|输出|返回)(?:正文|草稿|成稿|回信|回复|大纲|PPT)|(?:别|不要|不用|不必|无需|不)(?:再)?(?:提问|追问|问我|问问题|确认|采访)|(?:只|仅)(?:要|给|输出|返回)(?:正文|成稿|回信|回复|大纲|PPT)"#)
@@ -291,6 +292,7 @@ enum MatchingPolicy {
     static var guidance: String {
         let priority = """
         先识别主要动作、对象、希望得到的结果和显式约束。题材中提到的名词、引文和否定的操作不是任务意图。明确限制和最后一次改口优先；多项任务按实际关系保留。只在一种方法确实能改变目标、写法或验收时引用，首句先给最有用的指令。
+        口述里用「因为」「有人反馈」「希望」「怎么」串起的片段，可能属于同一个任务。保留反馈是反馈，并把检查对象、改进方向与预期结果连起来。排查类任务可用 rootCause 追到偏差首次出现的位置，用 goalOutcome 给出能区分成功和失败的验收方式；问怎么改时给方案，明确要求修复时才写执行修复。若「翻译」指提示词改写的规则或风格，按上下文理解其目标。
         找不到更具体的原则时，可用 goalOutcome。围绕原话有依据的目标、需要交付的结果和如何确认完成，只补足确实有用的部分。具体指标、格式与事实缺失时不猜测。简单问候、没有明确任务的文字，或已经写得清楚且无实质可补的输入，直接返回原文，引用留空。明确要处理但缺关键动作时，可以只问一个问题；已能写成有用提示词时，把必要的确认交给执行者。
         """
         return ([priority] + rules.map(\.guide)).joined(separator: "\n")

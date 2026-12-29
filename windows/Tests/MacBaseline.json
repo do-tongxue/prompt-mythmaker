@@ -1356,12 +1356,12 @@
   },
   {
     "expected" : {
-      "body" : "一段普通陈述。\n\n就先这样。",
-      "disposition" : "unchanged",
+      "body" : "你希望我根据这段内容做什么，最后交付什么结果？",
+      "disposition" : "clarification",
       "referenceIDs" : [
 
       ],
-      "title" : "保留原句"
+      "title" : "需要补充"
     },
     "input" : "一段普通陈述。\n\n就先这样。"
   },
@@ -1389,23 +1389,23 @@
   },
   {
     "expected" : {
-      "body" : "未解析的自由口述xyz",
-      "disposition" : "unchanged",
+      "body" : "你希望我根据这段内容做什么，最后交付什么结果？",
+      "disposition" : "clarification",
       "referenceIDs" : [
 
       ],
-      "title" : "保留原句"
+      "title" : "需要补充"
     },
     "input" : "未解析的自由口述xyz"
   },
   {
     "expected" : {
-      "body" : "优化程序，中间这条无法解析xyz",
-      "disposition" : "unchanged",
+      "body" : "针对「程序」提出具体改进。\n\n先指出当前最影响效果的地方，再给出修改示例，说明如何对照修改前后的结果。\n\n背景与要求：中间这条无法解析xyz",
+      "disposition" : "rewritten",
       "referenceIDs" : [
 
       ],
-      "title" : "保留原句"
+      "title" : "改善效果"
     },
     "input" : "优化程序，中间这条无法解析xyz"
   },
@@ -1422,10 +1422,10 @@
   },
   {
     "expected" : {
-      "body" : "把网页加载从 1200 毫秒降到 200 毫秒，不对，100 毫秒就够",
-      "disposition" : "unchanged",
+      "body" : "你希望我根据这段内容做什么，最后交付什么结果？",
+      "disposition" : "clarification",
       "referenceIDs" : [],
-      "title" : "保留原句"
+      "title" : "需要补充"
     },
     "input" : "把网页加载从 1200 毫秒降到 200 毫秒，不对，100 毫秒就够"
   }

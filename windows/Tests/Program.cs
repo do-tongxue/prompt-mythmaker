@@ -3,12 +3,29 @@ using System.Text.Json;
 using PromptMythmaker.App;
 using PromptMythmaker.Core;
 
+var setup = CodexTranslator.SetupPrompt();
+Require(setup.Contains(@"%LOCALAPPDATA%\PixelPotato\agent.json") && setup.Contains("standard") &&
+    setup.Contains("不发起真实联网翻译"), "Missing connection instructions.");
+using (var example = JsonDocument.Parse(setup.Split('\n').Single(line => line.StartsWith('{'))))
+{
+    Require(example.RootElement.GetProperty("kind").GetString() == "codex" &&
+        example.RootElement.GetProperty("arguments").GetArrayLength() == 0, "Invalid setup example.");
+}
+Console.WriteLine("Embedded setup instructions verified.");
+
 foreach (var request in new[] { "帮我设计一个logo", "我想做一个记账软件", "帮我做一个旅行攻略" })
 {
     var result = OfflineTranslator.Translate(request);
     Require(result.Disposition == Disposition.Rewritten && result.IsValidFor(request), request);
 }
 (string Request, string[] Phrases)[] multi = [
+    ("这个程序有点卡，帮我找找原因", ["这个程序", "原因", "证据"]),
+    ("我这电脑最近老是转圈，咋回事啊", ["电脑", "转圈", "验证"]),
+    ("明天要跟老板聊涨工资，怎么开口比较好", ["老板", "涨工资", "开场白"]),
+    ("想把家里的旧照片弄成一本纪念册，送给爸妈", ["旧照片", "纪念册", "爸妈"]),
+    ("发什么返回什么，完全没有改写", ["输出", "输入", "检查"]),
+    ("我准备开一家咖啡店，预算5万，给点建议", ["咖啡店", "5万", "开支"]),
+    ("帮我想想周末带孩子去哪儿玩", ["周末", "孩子", "出发地"]),
     ("帮我设计一个logo，别用红色。帮我做一个记账软件", ["logo", "不得用红色", "记账软件"]),
     ("1. 帮我做个汇报 PPT\n2. 做一份清单\n3. 把保存按钮改成蓝色", ["PPT", "保存按钮", "蓝色", "待确认", "清单要用来核对什么"]),
     ("帮我回复这条私信，另外火星排班流程还得弄一弄", ["私信", "待确认", "火星排班流程还得弄一弄"]),
@@ -27,6 +44,14 @@ var report = "bug 修复\n请检查一下第一版的翻译器，有用户反馈
 var bug = OfflineTranslator.Translate(report);
 Require(bug.Disposition == Disposition.Rewritten && bug.IsValidFor(report) &&
     new[] { "第一版的翻译器", "输出都与原文相同", "复现", "修复根因", "回归测试" }.All(word => bug.Body.Contains(word)), report);
+var spokenCases = JsonSerializer.Deserialize<string[][]>(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "SpokenCases.json")))!;
+foreach (var row in spokenCases)
+{
+    var result = OfflineTranslator.Translate(row[0]);
+    Require(result.Disposition == Disposition.Rewritten && result.IsValidFor(row[0])
+        && row.Skip(1).All(word => result.Body.Contains(word)), row[0] + " → " + result.Body);
+}
+Console.WriteLine($"Spoken requests passed: {spokenCases.Length}");
 var fixturePath = Path.Combine(AppContext.BaseDirectory, "MacBaseline.json");
 using var fixture = JsonDocument.Parse(File.ReadAllText(fixturePath));
 var errors = new List<string>();
@@ -57,7 +82,7 @@ foreach (var row in fixture.RootElement.EnumerateArray())
 }
 Require(errors.Count == 0, $"{errors.Count} Mac parity failures:\n{string.Join("\n", errors)}");
 Require(ReferenceLibrary.All.Select(reference => reference.Id).Distinct().Count() == 13, "Expected 13 unique methods.");
-Console.WriteLine($"Mac 0.5.2 parity: {fixture.RootElement.GetArrayLength()} inputs verified.");
+Console.WriteLine($"Mac parity: {fixture.RootElement.GetArrayLength()} inputs verified.");
 
 const string response = """
     {"disposition":"rewritten","title":"核对报告数字","body":"逐项核对报告里的每个数字并标注来源。","references":[{"id":"raw","excerpt":"标注来源","application":"让数字能追溯。"}]}
@@ -96,6 +121,27 @@ if (OperatingSystem.IsMacOS() || OperatingSystem.IsLinux())
             printf '%s' '{"disposition":"unchanged","title":"","body":"","references":[]}' > "$response"
             """.ReplaceLineEndings("\n"), new UTF8Encoding(false));
         File.SetUnixFileMode(mock, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+        Require(CodexTranslator.Timeout == TimeSpan.FromSeconds(90), "Online time limit changed.");
+        var profile = Path.Combine(directory.FullName, "agent.json");
+        Require(CodexTranslator.Installed(profile, () => null) is null, "Missing CLI must stay offline.");
+        Require(CodexTranslator.Installed(profile, () => mock)?.Kind == "codex", "Expected automatic detection.");
+        File.WriteAllText(profile, "{}");
+        Require(CodexTranslator.Installed(profile, () => mock) is null, "Invalid profile must not switch provider.");
+        var standard = Path.Combine(directory.FullName, "mock-text");
+        File.WriteAllText(standard, """
+            #!/bin/sh
+            [ "$#" = 1 ] && [ "$1" = "fixed value" ] || exit 2
+            payload=$(cat)
+            [ "$(printf '%s' "$payload" | tail -n 1)" = '{"input":"mock test"}' ] || exit 3
+            printf '%s' '逐项核对报告里的每个数字并标注来源。'
+            """.ReplaceLineEndings("\n"), new UTF8Encoding(false));
+        File.SetUnixFileMode(standard, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+        File.WriteAllText(profile, JsonSerializer.Serialize(new {kind="standard",path=standard,arguments=new[]{"fixed value"}}));
+        var connection = CodexTranslator.Installed(profile, () => mock);
+        Require(connection?.Path == standard, "Use the installed Agent.");
+        var plain = await CodexTranslator.TranslateAsync("mock test", CancellationToken.None, connection!);
+        Require(plain.Prompt == "逐项核对报告里的每个数字并标注来源。", "Expected plain output.");
+        Console.WriteLine("Preset CLI, standard input and output, invalid profile and timeout checked.");
         var success = await CodexTranslator.RunAsync(mock, "mock test", TimeSpan.FromSeconds(3), CancellationToken.None);
         Require(success.Prompt == "mock test", "Failed to read model reply over a process boundary.");
         await RequireThrowsAsync<InvalidOperationException>(() =>

@@ -26,6 +26,11 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate, NSTextViewDe
     private var useLocalItem: NSMenuItem?
     private var prepared: Translation?
     private var swallowed = false
+    private let modes = TranslationModePicker(frame:.zero)
+    private var selectedAgent = AgentConfiguration.installed()
+    private let setupHint = NSTextField(wrappingLabelWithString:"")
+    private let setupCopy = WidgetButton(.copy, "复制配置提示词")
+    private var setupVisible = false
     private let mic = WidgetButton(.mic,"")
     private let references = WidgetButton(.source,"参考 ···")
     private let copy = WidgetButton(.copy,"","square.on.square")
@@ -34,7 +39,7 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate, NSTextViewDe
     private var pinItem: NSMenuItem?
     private let popover = NSPopover()
     private let dictation = Dictation()
-    private let codex = CodexTranslator()
+    private var client: CodexTranslator?
     private var online = false
     private var recording = false
     private var recognizingSpeech = false
@@ -90,11 +95,17 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate, NSTextViewDe
         body.setAccessibilityLabel("提示词正文")
         body.selectedTextAttributes = [.backgroundColor:NSColor(rgb:0xffc09b,alpha:0.25)]
         setup(mic, #selector(toggleSpeech), "开始中文听写")
+        modes.onSelect = { [weak self] online in self?.changeMode(online) }
+        root.addSubview(modes)
+        setupHint.font = .systemFont(ofSize:13)
+        setupHint.textColor = .glassSecondary
+        root.addSubview(setupHint)
+        setup(setupCopy, #selector(copyAgentSetup), "复制配置提示词，发给你电脑上的 Agent")
         muse.target = self
         muse.action = #selector(run)
         root.addSubview(muse)
         input.submit = { [weak self] in self?.run() }
-        setup(copy, #selector(copyPrompt), "复制提示词 ⇧⌘C", background)
+        setup(copy, #selector(copyPrompt), "复制提示词", background)
         setup(clarify, #selector(restoreOriginal), "补充原句后再次改写", background)
         setup(references, #selector(showReferences), "查看参考原句与改写依据", background)
         flow.isHidden = true
@@ -163,24 +174,22 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate, NSTextViewDe
             item.keyEquivalentModifierMask = modifiers
         }
         let main = submenu(appName)
-        action(main,"关于\(appName)",#selector(NSApplication.orderFrontStandardAboutPanel(_:)))
-        main.addItem(.separator())
         action(main,"隐藏\(appName)",#selector(NSApplication.hide(_:)),"h")
         action(main,"退出\(appName)",#selector(NSApplication.terminate(_:)),"q")
         let work = submenu("提示词")
-        action(work,"清空输入",#selector(reset),"n",target:self)
-        action(work,"改写或取消",#selector(run),"\r",target:self)
-        action(work,"找回原句",#selector(restoreOriginal),"e",[.command,.shift],target:self)
-        action(work,"复制提示词",#selector(copyPrompt),"c",[.command,.shift],target:self)
-        action(work,"查看参考",#selector(showReferences),"r",target:self)
+        action(work,"清空输入",#selector(reset),target:self)
+        action(work,"改写或取消",#selector(run),target:self)
+        action(work,"找回原句",#selector(restoreOriginal),target:self)
+        action(work,"复制提示词",#selector(copyPrompt),target:self)
+        action(work,"查看参考",#selector(showReferences),target:self)
         work.addItem(.separator())
-        action(work,"开始或结束听写",#selector(toggleSpeech),"d",[.command,.shift],target:self)
-        action(work,"切换置顶",#selector(togglePin),"p",[.command,.shift],target:self)
+        action(work,"开始或结束听写",#selector(toggleSpeech),target:self)
+        action(work,"切换置顶",#selector(togglePin),target:self)
         pinItem = work.items.last
         let modeItem = NSMenuItem(title: "改写方式", action: nil, keyEquivalent: "")
         let modes = NSMenu(title: modeItem.title)
         modes.autoenablesItems = false
-        for (index, title) in ["本机改写", "Codex 联网（发送输入）"].enumerated() {
+        for (index, title) in ["本地翻译", "联网翻译"].enumerated() {
             let item = modes.addItem(withTitle: title, action: #selector(selectMode(_:)), keyEquivalent: "")
             item.target = self
             item.tag = index
@@ -191,6 +200,8 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate, NSTextViewDe
         localFallback.target = self
         localFallback.isHidden = true
         useLocalItem = localFallback
+        modes.addItem(.separator())
+        action(modes,"复制联网配置提示词",#selector(copyAgentSetup),target:self)
         modeItem.submenu = modes
         work.addItem(modeItem)
         work.addItem(.separator())
@@ -220,19 +231,26 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate, NSTextViewDe
         guard width > 350 else { return }
         let expanded = result != nil
         let inputX: CGFloat = 56
-        let inputWidth = width - inputX - 100
+        let inputWidth = width - inputX - 210
         let inset: CGFloat = 27
         let resultWidth = width - 2 * inset
         let bodyTop: CGFloat = 21
         let footerHeight: CGFloat = 59
         let inputTextHeight = textHeight(input, width: inputWidth)
         let resultTextHeight = expanded ? textHeight(body, width: resultWidth) : 0
-        let available = root.bounds.height - (expanded ? bodyTop + 30 + footerHeight : 0)
+        setupHint.isHidden = !setupVisible
+        setupCopy.isHidden = !setupVisible
+        let hintWidth = resultWidth - 150
+        let hintHeight = setupVisible ? ceil(setupHint.cell!.cellSize(forBounds:
+            NSRect(x:0,y:0,width:hintWidth,height:300)).height) + 2 : 0
+        let row = setupVisible ? max(36,hintHeight) + 18 : 0
+        let available = root.bounds.height - row - (expanded ? bodyTop + 30 + footerHeight : 0)
         let inputLimit = fit ? 102 : max(24, min(102, available - 36))
         inputHeight = min(max(24, inputTextHeight), inputLimit)
-        let top = max(App.compactHeight, inputHeight + 36)
+        let inputArea = max(App.compactHeight, inputHeight + 36)
+        let top = inputArea + row
         let limit = min(650, (window.screen?.visibleFrame.height ?? 780) - 42)
-        let minimum = expanded ? top + bodyTop + 30 + footerHeight : App.compactHeight
+        let minimum = expanded ? top + bodyTop + 30 + footerHeight : App.compactHeight + row
         let desired = expanded ? top + bodyTop + max(resultTextHeight, 36) + footerHeight : top
         if fit {
             window.minSize = .init(width: 508, height: min(limit, minimum))
@@ -244,10 +262,16 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate, NSTextViewDe
             naturalHeight = height
             if window.frame != frame { window.setFrame(frame,display:true) }
         }
-        let center = top / 2
+        let center = inputArea / 2
+        if setupVisible {
+            let mid = inputArea + (row - 18) / 2
+            setupHint.frame = NSRect(x:inset,y:mid-hintHeight/2,width:hintWidth,height:hintHeight)
+            setupCopy.frame = NSRect(x:width-inset-130,y:mid-18,width:130,height:36)
+        }
         boundary = top
         flow.frame = root.bounds
         flow.inputCenterY = center
+        modes.frame = NSRect(x:width-198, y:center-15, width:100, height:30)
         mic.frame = NSRect(x: 15, y: center - 17, width: 39, height: 34)
         inputScroll.frame = NSRect(x: inputX, y: center - inputHeight / 2, width: inputWidth, height: inputHeight)
         input.setFrameSize(.init(width: inputWidth, height: max(inputHeight, inputTextHeight)))
@@ -316,6 +340,7 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate, NSTextViewDe
     }
 
     private func refresh() {
+        modes.update(online:online,provider:selectedAgent?.name,busy:running || recording,offersSetup:true)
         background.isHidden = result == nil
         let needsClarification = result?.disposition == .clarification
         copy.isHidden = result == nil || needsClarification
@@ -327,16 +352,19 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate, NSTextViewDe
         inputScroll.alphaValue = running ? 0 : 1
         muse.busy = running
         muse.canSend = recording || !request.isEmpty
-        muse.setAccessibilityLabel(running ? "取消改写" : "生成提示词")
-        muse.toolTip = running ? "取消改写 · Esc" : "点头像或按回车生成提示词，⇧↩ 换行"
+        muse.setAccessibilityLabel(running ? "取消改写" : online ? "联网翻译" : "本地翻译")
+        muse.toolTip = running ? "取消改写 · Esc" : "点土豆或按回车翻译"
         mic.active = recording
         mic.symbol = recognizingSpeech ? "ellipsis" : recording ? "stop.fill" : ""
         mic.toolTip = nil
         mic.setAccessibilityLabel(recognizingSpeech ? "正在识别" : recording ? "结束听写" : "开始中文听写")
-        for item in modeChoices { item.isEnabled = !running && !recording }
+        for item in modeChoices {
+            item.isEnabled = !running && !recording
+            item.state = (item.tag == 1) == online ? .on : .off
+        }
         input.isEditable = !recording
         mic.isEnabled = !running && !recognizingSpeech
-        input.placeholder = result == nil ? "输入一句话…" : "再来一句…"
+        input.placeholder = online ? "输入一句话，联网翻译…" : result == nil ? "输入一句话…" : "再来一句…"
         input.needsDisplay = true
         restoreCopy()
     }
@@ -347,6 +375,7 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate, NSTextViewDe
 
     func textDidChange(_ notification: Notification) {
         if running { stopWork() }
+        setupVisible = false
         popover.close()
         muse.canSend = !request.isEmpty
         input.needsDisplay = true
@@ -367,6 +396,7 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate, NSTextViewDe
         revision += 1
         let id = revision
         popover.close()
+        setupVisible = false
         running = true
         swallowed = Design.reduced
         prepared = nil
@@ -381,13 +411,21 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate, NSTextViewDe
         }
         refresh()
         if swallowed { deliverIfReady() }
-        if online {
-            codex.start(text) { [weak self] response in
+        if online, let client {
+            client.start(text) { [weak self] response in
                 guard let self, self.revision == id else { return }
                 self.useLocalItem?.isHidden = true
                 switch response {
-                case .success(let value): self.prepared = value
+                case .success(let value):
+                    if value.disposition == .unchanged && !RewritePolicy.shouldReturnOriginal(text) {
+                        self.prepareLocal(text, revision:id)
+                        return
+                    }
+                    self.prepared = value
                 case .failure:
+                    self.setupHint.stringValue = "联网未完成，已转为本地翻译。可检查登录，或复制配置提示词发给你的 Agent。"
+                    self.setupVisible = true
+                    self.setupCopy.title = "复制配置提示词"
                     self.prepareLocal(text, revision:id)
                     return
                 }
@@ -412,7 +450,7 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate, NSTextViewDe
 
     @objc private func useLocalResult() {
         guard running, online, prepared == nil, useLocalItem?.isHidden == false else { return }
-        codex.cancel()
+        client?.cancel()
         prepareLocal(request, revision:revision)
     }
 
@@ -442,7 +480,7 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate, NSTextViewDe
         revision += 1
         prepared = nil
         flow.stop()
-        codex.cancel()
+        client?.cancel()
         dictation.cancel()
         afterSpeech = false
         recording = false
@@ -453,6 +491,7 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate, NSTextViewDe
     }
 
     @objc private func reset() {
+        setupVisible = false
         stopWork()
         popover.close()
         input.string = ""
@@ -505,12 +544,44 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate, NSTextViewDe
         pinItem?.state = isPinned ? .on : .off
     }
     @objc private func selectMode(_ item:NSMenuItem) {
-        guard !running, !recording else { return }
-        guard item.tag == 0 || CodexTranslator.available else {
-            return
+        changeMode(item.tag == 1)
+    }
+
+    private func changeMode(_ useNetwork:Bool) {
+        guard !running, !recording, !input.hasMarkedText() else {return}
+        popover.close()
+        if useNetwork {
+            // A user may have just finished setup while this window stayed open.
+            selectedAgent = AgentConfiguration.installed()
+            client = selectedAgent?.translator()
         }
-        online = item.tag == 1
-        for choice in modeChoices { choice.state = choice === item ? .on : .off }
+        online = useNetwork && client != nil
+        setupVisible = useNetwork && !online
+        if setupVisible {
+            setupCopy.title = "复制配置提示词"
+            setupHint.stringValue = "联网翻译使用你自己的账号。\n复制提示词发给你的 Agent，配好后再点「联网」。"
+        }
+        refresh()
+        arrange(fit:true)
+        window.makeFirstResponder(input)
+    }
+
+    @objc private func copyAgentSetup() {
+        guard !running, !recording else {return}
+        let success = Self.copySetup(to:.general)
+        setupVisible = true
+        setupCopy.title = success ? "已复制" : "重新复制"
+        setupHint.stringValue = success
+            ? "请把提示词发给能操作这台电脑的 Agent。\n配置完成后，回来点「联网」即可。"
+            : "复制失败。可以重试，或从项目说明中复制联网配置提示词。"
+        arrange(fit:true)
+        window.makeFirstResponder(input)
+    }
+
+    static func copySetup(to board:NSPasteboard) -> Bool {
+        guard let text = AgentConfiguration.setupPrompt, !text.isEmpty else {return false}
+        board.clearContents()
+        return board.setString(text,forType:.string)
     }
 
     private func restoreCopy() {
@@ -518,7 +589,7 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate, NSTextViewDe
         copy.symbol = "square.on.square"
         let label = result?.disposition == .unchanged ? "复制原句" : "复制提示词"
         copy.setAccessibilityLabel(label)
-        copy.toolTip = label + " ⇧⌘C"
+        copy.toolTip = label
     }
 
     @objc private func copyPrompt() {
@@ -558,5 +629,5 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate, NSTextViewDe
     func applicationWillHide(_ notification: Notification) { if recording { stopWork() } }
     func windowWillClose(_ notification: Notification) { stopWork() }
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
-    func applicationWillTerminate(_ notification: Notification) { codex.cancel(); dictation.cancel() }
+    func applicationWillTerminate(_ notification: Notification) { client?.cancel(); dictation.cancel() }
 }

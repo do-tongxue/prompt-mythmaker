@@ -1,0 +1,12 @@
+请帮我把「（土豆姐版）提示词翻译器」的联网翻译接到我电脑上的 Agent CLI，优先使用你的 CLI 和我自己的登录状态。需要登录时让我在官方客户端完成，不要索取或保存密钥。若需安装软件或切换服务，请先征得我同意。
+
+请按系统选择配置文件，已有配置先备份。只配置当前用户，不修改应用本体。
+macOS  ~/Library/Application Support/PixelPotato/agent.json
+Windows  %LOCALAPPDATA%\PixelPotato\agent.json
+
+创建所需目录，用 UTF-8 写入 JSON。使用 Codex 时请将以下占位路径替换为本机实际路径。
+{"kind":"codex","path":"Codex CLI 的绝对路径","arguments":[]}
+
+其他 Agent 请用 standard 作为 kind，path 填 CLI 或本地适配程序的绝对路径（Windows 需为 .exe），arguments 填非交互调用的固定参数数组。从标准输入读取完整提示词，标准输出只返回改写正文，禁用工具、网页搜索和历史记录。
+
+请用模拟数据在本地验证，不发起真实联网翻译。无法适配时说明原因。完成后告诉我接入了哪个 Agent、是否还需登录，并提醒我回到翻译器再点「联网」。
