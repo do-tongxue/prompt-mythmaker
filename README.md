@@ -6,8 +6,10 @@
 
 | 选择你的电脑 | 直接下载 | 下载后怎么打开 |
 | --- | --- | --- |
-| **Windows 11** · x64 | **[下载 Windows 版](https://github.com/do-tongxue/prompt-mythmaker/releases/download/v0.5.0/PromptMythmaker-0.5.0-win-x64.zip)** · 118 MB | 右键点击 ZIP →「全部解压」→ 双击 `PixelPotato.exe` |
+| **Windows 11** · x64 | **[下载 Windows 语音修复版](https://github.com/do-tongxue/prompt-mythmaker/releases/download/v0.5.0/PromptMythmaker-0.5.0-win-x64-voice-fix.zip)** · 119.3 MB | 右键点击 ZIP →「全部解压」→ 双击 `PixelPotato.exe` |
 | **Mac** · Apple 芯片，macOS 13 或更新版本 | **[下载 Mac 版](https://github.com/do-tongxue/prompt-mythmaker/releases/download/v0.5.0/PromptMythmaker-0.5.0-mac-arm64.zip)** · 3.4 MB | 双击 ZIP 解压 → 打开「（土豆姐版）提示词翻译器.app」 |
+
+**从旧版 Windows 更新**　退出旧版，把 `voice-fix.zip` 结尾的压缩包完整解压到新文件夹，保留 `models` 和 `runtimes`，再运行新版 `PixelPotato.exe`。修复版已自带听写所需的原生库。
 
 **不确定选哪个？**
 
@@ -31,7 +33,7 @@
 | 切换置顶 | Ctrl + Shift + P | ⇧⌘P |
 | 清空输入 | Ctrl + N | ⌘N |
 
-**普通话听写**　点声波图标开始，再点一次停止。Windows 需允许桌面应用使用麦克风，每段最多五分钟。如提示缺少运行库，可安装微软的 [Visual C++ x64 运行库](https://aka.ms/vc14/vc_redist.x64.exe)。Mac 需允许麦克风和语音识别权限，也可以直接在输入框使用系统听写。
+**普通话听写**　点声波图标开始，再点一次停止。Windows 需允许桌面应用使用麦克风，每段最多五分钟。Mac 需允许麦克风和语音识别权限，也可以直接在输入框使用系统听写。
 
 ## 两种改写方式
 
