@@ -27,3 +27,12 @@ xcuserdata/
 /*-复现包.zip
 
 /dist/
+
+# 本机历史副本和分发资料
+/.v1-backup.*/
+/.v1-local-source/
+/PromptMythmaker-*.zip
+/（土豆姐版）提示词翻译器-Mac与Windows通用提示词.txt
+/（土豆姐版）提示词翻译器-三份资料.zip
+/（土豆姐版）提示词翻译器-三份资料/
+/（土豆姐版）提示词翻译器-分享版.zip
