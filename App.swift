@@ -417,10 +417,6 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate, NSTextViewDe
                 self.useLocalItem?.isHidden = true
                 switch response {
                 case .success(let value):
-                    if value.disposition == .unchanged && !RewritePolicy.shouldReturnOriginal(text) {
-                        self.prepareLocal(text, revision:id)
-                        return
-                    }
                     self.prepared = value
                 case .failure:
                     self.setupHint.stringValue = "联网未完成，已转为本地翻译。可检查登录，或复制配置提示词发给你的 Agent。"

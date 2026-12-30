@@ -12,14 +12,16 @@ struct Translation: Codable {
     let referenceIDs: [String]
     let referenceApplications: [String: String]?
     let disposition: TranslationDisposition
+    let fromAgent: Bool
 
     init(title: String, body: String, referenceIDs: [String], referenceApplications: [String: String]? = nil,
-         disposition: TranslationDisposition = .rewritten) {
+         disposition: TranslationDisposition = .rewritten, fromAgent: Bool = false) {
         self.title = title
         self.body = body
         self.referenceIDs = referenceIDs
         self.referenceApplications = referenceApplications
         self.disposition = disposition
+        self.fromAgent = fromAgent
     }
 
     private(set) var pending: String?
@@ -44,6 +46,10 @@ struct Translation: Codable {
         if disposition == .unchanged {
             return !body.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
                 && body == source && referenceIDs.isEmpty && referenceApplications?.isEmpty != false
+        }
+        // The local anti-echo heuristic also rejects useful instructions with literal constraints.
+        if fromAgent {
+            return !body.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && body != source
         }
         if disposition == .clarification {
             guard referenceIDs.isEmpty, body.last == "？" || body.last == "?",
@@ -100,6 +106,13 @@ enum RewritePolicy {
                                                 with: "", options: .regularExpression)
         let compact = content.lowercased().filter { $0.isLetter || $0.isNumber }
         return stripSpeech(compact).replacingOccurrences(of: "一下", with: "")
+    }
+
+    static func isGreeting(_ input: String) -> Bool {
+        let text = input.lowercased().trimmingCharacters(in: .whitespacesAndNewlines.union(.punctuationCharacters))
+        return ["早上好", "上午好", "中午好", "下午好", "晚上好", "早安", "晚安", "你好", "您好",
+                "嗨", "哈喽", "hello", "hi", "谢谢", "谢谢你", "多谢", "多谢啦", "辛苦了", "再见", "明天见",
+                "收到", "好", "好的", "ok", "okay"].contains(text)
     }
 
     static func shouldReturnOriginal(_ input: String) -> Bool {
@@ -256,7 +269,7 @@ enum MatchingPolicy {
                 && !$0.scope(#"(?:不要|别|不用|无需|不是要|不需要)(?:再|进行)?(?:加速|提速|加快|优化性能)(?:[，,。 ]|$)"#)
         }, guide: "软件操作慢或需要提速。benchmark 要求测量用户感知的完整步骤。开放且目标模糊时，可用 ambition 给出 100 倍挑战；指定指标、小改或仅测量时照做，实测决定结果。"),
         Rule(intent: .interface, detects: {
-            !$0.evidenceAction && $0.has(#"界面|页面|这页|该页|排版|版式|视觉|布局|按钮|字体|配色|高级感|高级一点|更高级|好看一点|太丑|动效|ui\b|网页|交互"#)
+            !$0.evidenceAction && $0.has(#"界面|页面|页(?=做得|做的|做成|改得|改成|优化|看起来)|这页|该页|排版|版式|视觉|布局|按钮|字体|配色|高级感|高级一点|更高级|好看一点|太丑|动效|ui\b|网页|交互"#)
         }, guide: "设计与体验。主观感受可用 reframe 写成视觉层级、留白、对比度或反馈等可检查的改变；减少干扰时用 subtract。明确指定的颜色、位置或文案直接改写。"),
         Rule(intent: .evidence, detects: {
             $0.evidenceAction || (!$0.technical && $0.has("数据|报告|证据|对比|比较|分析|总结|复盘") && !$0.drafting)
@@ -299,7 +312,7 @@ enum MatchingPolicy {
     }
 }
 
-struct Reference {
+struct Reference: Decodable {
     let id: String
     let idea: String
     let source: String
@@ -380,10 +393,17 @@ enum ReferenceLibrary {
                   matches: "整理材料、对比或写作任务涉及可查证的事实和数字。")
     ]
     static var ids: [String] { all.map(\.id) }
-    static var guidance: String {
-        all.map { "\($0.id) · \($0.idea)。适用条件：\($0.matches) 应用：\($0.application)" }.joined(separator: "\n")
-    }
-    static func get(_ ids: [String]) -> [Reference] {
-        ids.compactMap { id in all.first(where: { $0.id == id }) }
+    static let methods: [Reference] = {
+        guard let url = Bundle.main.url(forResource: "方法索引", withExtension: "json"),
+              let data = try? Data(contentsOf: url) else { return [] }
+        return (try? JSONDecoder().decode([Reference].self, from: data)) ?? []
+    }()
+    static let guidance: String = {
+        guard let url = Bundle.main.url(forResource: "联网指导", withExtension: "txt") else { return "" }
+        return (try? String(contentsOf: url, encoding: .utf8)) ?? ""
+    }()
+    static func get(_ ids: [String], fromAgent: Bool = false) -> [Reference] {
+        let library = fromAgent ? methods : all + methods
+        return ids.compactMap { id in library.first { $0.id == id } }
     }
 }

@@ -8,7 +8,7 @@ app="（土豆姐版）提示词翻译器.app"
 out="$stage/$app/Contents"
 mkdir -p "$out/MacOS" "$out/Resources"
 cp Info.plist "$out/"
-cp Avatar.png SpokenRules.json 联网配置提示词.txt "$out/Resources/"
+cp Avatar.png SpokenRules.json 方法索引.json 联网指导.txt 联网配置提示词.txt "$out/Resources/"
 xcrun swiftc -parse-as-library -module-cache-path "$cache" -target arm64-apple-macosx13.0 -O \
     App.swift Visuals.swift Motion.swift ReferencePopover.swift Translation.swift OfflineTranslator.swift \
     TranslationAgent.swift CodexTranslator.swift Dictation.swift -o "$out/MacOS/PixelPotato"

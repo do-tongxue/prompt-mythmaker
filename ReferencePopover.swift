@@ -1,10 +1,12 @@
 import AppKit
 
 final class ReferencePopover: NSViewController {
+    private let summaries: Set<String>
     private let methods: [Reference]
     private let applications: [String: String]
     init(_ translation: Translation) {
-        methods = ReferenceLibrary.get(translation.referenceIDs)
+        methods = ReferenceLibrary.get(translation.referenceIDs, fromAgent: translation.fromAgent)
+        summaries = Set(translation.referenceIDs.filter { translation.fromAgent || !ReferenceLibrary.ids.contains($0) })
         applications = translation.referenceApplications ?? [:]
         super.init(nibName: nil, bundle: nil)
     }
@@ -42,7 +44,7 @@ final class ReferencePopover: NSViewController {
             source.frame = NSRect(x:20,y:y,width:width-38,height:18)
             column.addSubview(source)
             y += 25
-            line("“" + ref.quote + "”",font:.systemFont(ofSize:13),color:.secondaryLabelColor,gap:8)
+            line(summaries.contains(ref.id) ? "资料摘要 · " + ref.quote : "“" + ref.quote + "”",font:.systemFont(ofSize:13),color:.secondaryLabelColor,gap:8)
             line(applications[ref.id] ?? ref.application,font:.systemFont(ofSize:13),color:.labelColor,gap:17)
         }
         column.frame = NSRect(x:0,y:0,width:width,height:y)

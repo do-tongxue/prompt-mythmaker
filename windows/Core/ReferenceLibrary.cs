@@ -90,9 +90,20 @@ public static class ReferenceLibrary
     private static readonly Dictionary<string, Reference> ById = All.ToDictionary(item => item.Id);
     public static IReadOnlyList<string> Ids { get; } = All.Select(item => item.Id).ToArray();
 
-    public static string Guidance { get; } = string.Join("\n", All.Select(item =>
-        $"{item.Id} · {item.Idea}。适用条件：{item.Matches} 应用：{item.Application}"));
+    private static string Resource(string name)
+    {
+        using var stream = typeof(ReferenceLibrary).Assembly.GetManifestResourceStream(name);
+        if (stream is null) return "";
+        using var reader = new StreamReader(stream);
+        return reader.ReadToEnd();
+    }
 
-    public static IReadOnlyList<Reference> Get(IEnumerable<string> ids) =>
-        ids.Where(ById.ContainsKey).Select(id => ById[id]).ToArray();
+    public static string Guidance { get; } = Resource("OnlineGuide.txt");
+    public static IReadOnlyList<Reference> Methods { get; } =
+        System.Text.Json.JsonSerializer.Deserialize<Reference[]>(Resource("Methods.json"),
+            new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? [];
+
+    public static IReadOnlyList<Reference> Get(IEnumerable<string> ids, bool fromAgent = false) =>
+        ids.Select(id => (!fromAgent ? ById.GetValueOrDefault(id) : null)
+            ?? Methods.FirstOrDefault(item => item.Id == id)).OfType<Reference>().ToArray();
 }

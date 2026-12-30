@@ -10,7 +10,7 @@ public static class OfflineTranslator
     private const string RootCause = "找出所有会进入同一异常状态的路径，修掉共同根因";
     private const string CrashMethod = "先复现这次闪退，" + RootCause + "。用回归测试验证原来的操作在修复前会触发闪退，修复后这些路径都能正常完成。";
 
-    private sealed record SpokenRule(string Intent, string Pattern, string Goal, string Method, string? Context);
+    private sealed record SpokenRule(string Intent, string Pattern, string Goal, string Method, string? Context, string? Principle);
     private static readonly Lazy<SpokenRule[]> SpokenRules = new(() =>
     {
         using var stream = typeof(OfflineTranslator).Assembly.GetManifestResourceStream("SpokenRules.json");
@@ -21,7 +21,7 @@ public static class OfflineTranslator
     private static Translation? Outcome(string input, Brief brief)
     {
         var topic = brief.Task;
-        if (!topic.Matches("优化|改进|改善|提升|提高|扩大|减少|降低|降下来|降下去|降一点|变少|少一点|变好|解决|怎么办|咋办|怎么做|变多|增多|太高|越来越多|越来越少") || brief.Tasks.Any(part => part.Matches("^(?:对比|统计|只|仅|不要|不需要|不想|别|帮我写|写|起草|回复|解释|翻译|生成|把标题|修改标题|整理|分析.*(?:数据|报告)|列出|检查|排查|修复|做一|设计|总结|提取|为什么|为啥|找找原因|查明原因|先查原因|是什么原因)|「|“|[0-9]+ *[、.)]|另外|顺便|再帮我")) ||
+        if (!topic.Matches("优化|改进|改善|提升|提高|扩大|减少|降低|降下来|降下去|降一点|变少|少一点|变好|解决|怎么办|咋办|怎么做|变多|增多|多了起来|太高|越来越多|越来越少") || brief.Tasks.Any(part => part.Matches("^(?:对比|统计|只|仅|不要|不需要|不想|别|帮我写|写|起草|回复|解释|翻译|生成|把标题|修改标题|整理|分析.*(?:数据|报告)|列出|检查|排查|修复|做一|设计|总结|提取|为什么|为啥|找找原因|查明原因|先查原因|是什么原因)|「|“|[0-9]+ *[、.)]|另外|顺便|再帮我")) ||
             input.Matches("只输出|只返回|不要扩写|不推断|不分析|不要分析|不用分析|只改错别字")) return null;
         var rule = SpokenRules.Value.FirstOrDefault(r => r.Pattern == "@outcome" && r.Context != null && topic.Matches(r.Context));
         var details = brief.Tasks.Where(part => !part.Matches("^(?:能不能|请|帮我|能否|麻烦|想|再|可以|给我|稍微|需要)*(?:优化|改善|改进|调整|提升|改好|完善)(?:一下|下|一点|一些|它|这个)?$")).ToList();
@@ -42,9 +42,9 @@ public static class OfflineTranslator
         if (rule.Intent == "减少店铺差评")
         {
             if (topic.Matches("增加差评|提高差评|让差评变多")) return null;
-            if (!topic.Matches("变多|增多|越来越多|增加|升高|上升"))
+            if (!topic.Matches("变多|增多|多了起来|越来越多|增加|升高|上升"))
                 goal = "分析店铺收到差评的原因，提出减少差评的具体措施";
-            details.RemoveAll(part => part.Matches("^(?:(?:我们|我的|我家|这家)?(?:店铺|店里|店|网店)的?)?(?:最近|近期)?差评(?:变多|增加|增多|太多|越来越多)(?:了)?$|^(?:让|希望|想让|希望能让)?差评(?:变少|少一点|减少|降下来)(?:了)?$|^(?:如何|怎么|怎样)?(?:减少|降低)(?:店铺)?差评$"));
+            details.RemoveAll(part => part.Matches("^(?:(?:我们|我的|我家|这家)?(?:店铺|店里|店|网店)的?)?(?:最近|近期)?的?差评(?:变多|增加|增多|太多|越来越多|多了起来)(?:了)?$|^(?:让|希望|想让|希望能让)?差评(?:变少|少一点|减少|降下来)(?:了)?$|^(?:如何|怎么|怎样)?(?:减少|降低)(?:店铺)?差评$"));
         }
         if (brief.Complete(goal) is not { } lead) return null;
         var output = new Translation(rule.Intent, lead + "\n\n" + rule.Method, []);
@@ -84,6 +84,20 @@ public static class OfflineTranslator
     }
 
     public static Translation Translate(string input)
+    {
+        var draft = Draft(input);
+        if (draft.Disposition != Disposition.Rewritten || draft.ReferenceIds.Count > 0 || draft.HasPending)
+            return draft;
+        var link = SpokenRules.Value.FirstOrDefault(rule => rule.Principle != null &&
+            draft.Body.Contains(rule.Method, StringComparison.Ordinal));
+        if (link?.Principle is not { } id || ReferenceLibrary.Methods.FirstOrDefault(it => it.Id == id) is not { } method)
+            return draft;
+        var excerpt = link.Method.Split('。')[0];
+        return new Translation(draft.Title, draft.Body, [id],
+            new Dictionary<string, string> { [id] = $"「{excerpt}」\n{method.Application}" });
+    }
+
+    private static Translation Draft(string input)
     {
         var result = Compose(input);
         if (result.Disposition != Disposition.Unchanged || RewritePolicy.ShouldReturnOriginal(input) ||

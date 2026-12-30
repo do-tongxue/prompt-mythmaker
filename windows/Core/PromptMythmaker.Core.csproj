@@ -6,5 +6,7 @@
   </PropertyGroup>
   <ItemGroup>
     <EmbeddedResource Include="../../SpokenRules.json" LogicalName="SpokenRules.json" />
+    <EmbeddedResource Include="../../方法索引.json" LogicalName="Methods.json" />
+    <EmbeddedResource Include="../../联网指导.txt" LogicalName="OnlineGuide.txt" />
   </ItemGroup>
 </Project>

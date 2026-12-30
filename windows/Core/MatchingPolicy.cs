@@ -112,7 +112,7 @@ public static class MatchingPolicy
                 && !signal.Scope("""(?:不要|别|不用|无需|不是要|不需要)(?:再|进行)?(?:加速|提速|加快|优化性能)(?:[，,。 ]|$)"""),
             "软件操作慢或需要提速。benchmark 要求测量用户感知的完整步骤。开放且目标模糊时，可用 ambition 给出 100 倍挑战；指定指标、小改或仅测量时照做，实测决定结果。"),
         new(Intent.Interface, signal =>
-            !signal.EvidenceAction && signal.Has("""界面|页面|这页|该页|排版|版式|视觉|布局|按钮|字体|配色|高级感|高级一点|更高级|好看一点|太丑|动效|ui\b|网页|交互"""),
+            !signal.EvidenceAction && signal.Has("""界面|页面|页(?=做得|做的|做成|改得|改成|优化|看起来)|这页|该页|排版|版式|视觉|布局|按钮|字体|配色|高级感|高级一点|更高级|好看一点|太丑|动效|ui\b|网页|交互"""),
             "设计与体验。主观感受可用 reframe 写成视觉层级、留白、对比度或反馈等可检查的改变；减少干扰时用 subtract。明确指定的颜色、位置或文案直接改写。"),
         new(Intent.Evidence, signal =>
             signal.EvidenceAction || (!signal.Technical && signal.Has("数据|报告|证据|对比|比较|分析|总结|复盘") && !signal.Drafting),

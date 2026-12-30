@@ -17,8 +17,10 @@ public sealed class Translation(
     string body,
     IReadOnlyList<string> referenceIds,
     IReadOnlyDictionary<string, string>? referenceApplications = null,
-    Disposition disposition = Disposition.Rewritten)
+    Disposition disposition = Disposition.Rewritten,
+    bool fromAgent = false)
 {
+    public bool FromAgent { get; } = fromAgent;
     public string Title { get; } = title;
     public string Body { get; } = body;
     public IReadOnlyList<string> ReferenceIds { get; } = referenceIds;
@@ -26,6 +28,7 @@ public sealed class Translation(
     public Disposition Disposition { get; } = disposition;
     public string Prompt => Body;
     private string? Pending { get; init; }
+    internal bool HasPending => Pending != null;
 
     internal Translation AddingPending(List<string> items, string label = "待确认")
     {
@@ -49,6 +52,9 @@ public sealed class Translation(
         if (Disposition == Disposition.Unchanged)
             return !string.IsNullOrWhiteSpace(Body) && Body == input &&
                    ReferenceIds.Count == 0 && (ReferenceApplications?.Count ?? 0) == 0;
+
+        if (FromAgent)
+            return !string.IsNullOrWhiteSpace(Body) && Body != input;
 
         if (Disposition == Disposition.Clarification &&
             (ReferenceIds.Count != 0 || Body.Length == 0 || Body[^1] is not ('？' or '?') ||
@@ -94,7 +100,7 @@ public static class RewritePolicy
     private static readonly HashSet<string> Greetings =
     [
         "早上好", "上午好", "中午好", "下午好", "晚上好", "早安", "晚安", "你好", "您好",
-        "嗨", "哈喽", "hello", "hi", "谢谢", "谢谢你", "辛苦了", "再见", "明天见", "收到", "好", "好的", "ok", "okay"
+        "嗨", "哈喽", "hello", "hi", "谢谢", "谢谢你", "多谢", "多谢啦", "辛苦了", "再见", "明天见", "收到", "好", "好的", "ok", "okay"
     ];
 
     // Separators inside a quotation, a code span or a grouped number belong to the payload.
@@ -155,6 +161,9 @@ public static class RewritePolicy
         }
         return StripSpeech(compact.ToString()).Replace("一下", "");
     }
+
+    public static bool IsGreeting(string input) =>
+        Greetings.Contains(Regex.Replace(input, @"^[\s\p{P}]+|[\s\p{P}]+$", "").ToLowerInvariant());
 
     public static bool ShouldReturnOriginal(string input)
     {

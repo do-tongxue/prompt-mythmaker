@@ -1,0 +1,299 @@
+[
+  {
+    "id": "reframe",
+    "idea": "把感觉说具体",
+    "source": "脑中有画面却说不清时，换一组词",
+    "quote": "她把重新描述问题和明确验收条件搭在一起。先找到能表达差别的说法，再决定要怎样检查。",
+    "application": "从受众能感到的差别倒推最值得调整的细节，选能指导取舍的专业词。",
+    "address": "https://x.com/poteto/status/2125029185379008573",
+    "matches": "只求建议时不要动手，保留明确的风格和原有内容约束。"
+  },
+  {
+    "id": "rebuild",
+    "idea": "从成品反推",
+    "source": "把已经做好的系统讲成可复刻的需求",
+    "quote": "她以游戏声音系统为例，说明可以从现有成品反推一份设计说明。值得写清的是有哪些组成部分、何时切换、切换时要保持什么。",
+    "application": "拆出构成、何时变化、变化时什么必须保持，分清关键特征和偶然细节。",
+    "address": "https://x.com/poteto/status/2119313623155888626",
+    "matches": "不把参考里偶然出现的细节当成需求。"
+  },
+  {
+    "id": "restate",
+    "idea": "换句话确认目的",
+    "source": "说完一大段，先让 AI 复述",
+    "quote": "让接收任务的人换一种说法讲清目标，能暴露它把哪些背景误当成了要求。口述即使很散，也能用这一步核对。",
+    "application": "分清背景和真要求，只有会做出不同成品的分歧才需要先对齐。",
+    "address": "https://x.com/poteto/status/2104744961904394699",
+    "matches": "要求直接给成品时不加等待步骤。"
+  },
+  {
+    "id": "interview",
+    "idea": "逐个弄清关键判断",
+    "source": "流程交给 AI 前，先把例外说清楚",
+    "quote": "让 AI 接手预约，最容易漏掉的是熟手下意识做的判断。比如确认邮件已经发出，预约系统里却没有记录。要先约定用什么识别同一笔预约、记录冲突时以哪里为准、什么情况下必须交还给人。她建议先口述一遍日常操作，让 AI 逐个问清这些决定，再用真实案例检验理解。",
+    "application": "让执行者问最能改变下一步的问题，已经说清或要求直接出稿就跳过。",
+    "address": "https://x.com/poteto/status/2123159537016533493",
+    "matches": "不重复问已知信息，明确要求直接交付时停用。"
+  },
+  {
+    "id": "voice",
+    "idea": "保留本人的判断",
+    "source": "保留自己写作和思考的机会",
+    "quote": "她把亲手写东西当作练习表达判断的方式。哪些词用得准确、哪些想法自己还没想清楚，都能在写作过程中暴露出来。",
+    "application": "保住说话人的语气、立场与真实经历，别替人编造理由或许诺。",
+    "address": "https://x.com/poteto/status/2109885001584292091",
+    "matches": "不得虚构经历，不代用户发布或承诺。"
+  },
+  {
+    "id": "boundary",
+    "idea": "辨认例外",
+    "source": "流程交给 AI 前，先把例外说清楚",
+    "quote": "让 AI 接手预约，最容易漏掉的是熟手下意识做的判断。比如确认邮件已经发出，预约系统里却没有记录。要先约定用什么识别同一笔预约、记录冲突时以哪里为准、什么情况下必须交还给人。她建议先口述一遍日常操作，让 AI 逐个问清这些决定，再用真实案例检验理解。",
+    "application": "找出平时凭经验做的判断，明确记录冲突时采信什么、哪里需要交还给人。",
+    "address": "https://x.com/poteto/status/2123159537016533493",
+    "matches": "不把讨论当成授权。"
+  },
+  {
+    "id": "context",
+    "idea": "把经验留给下次",
+    "source": "把资深工程师的经验交给工具",
+    "quote": "她举过一位工程师的例子。对方花时间让 Claude 理解一个复杂项目，随后借助它解决了一个搁置一年多的问题。她借此讨论团队可以积累什么。把项目规则、历史决策和内部检索入口留给下一次任务，能减少后来者反复猜测的成本。这个个案没有给出普遍的效率保证。",
+    "application": "留下长期约束、取舍理由和查找入口，把临时偏好留在本次任务。",
+    "address": "https://x.com/poteto/status/2014823103239749881",
+    "matches": "临时偏好不写成长久规则。"
+  },
+  {
+    "id": "agents",
+    "idea": "交接清楚",
+    "source": "少量助手怎样长期协作",
+    "quote": "明确每个助手负责什么、能使用哪些材料、什么时候应该停下来。把重复流程整理成可复用的步骤，再根据实际需求安排自动触发。",
+    "application": "已有分工时明确各方取得什么、交给谁、何时停下，避免重复劳动。",
+    "address": "https://x.com/poteto/status/2116576229319233596",
+    "matches": "单人工作能完成时不额外分工。"
+  },
+  {
+    "id": "ambition",
+    "idea": "许愿式编程",
+    "source": "把「快一点」改成一次大胆的实验",
+    "quote": "给 AI 一个看起来很难达到的目标，可能迫使它换一种解法。她用提速、删代码、把历史故障变成属性测试、检查隐藏假设举例。",
+    "application": "目标开放时挑战默认做法，试想能否省去瓶颈或取得数量级改善，保住结果并实测，不替用户许诺倍数。",
+    "address": "https://x.com/poteto/status/2126754224843473374",
+    "matches": "仅用于开放的软件提速挑战，有数字目标、只测量、小改动、内容节奏都停用。不得承诺成果。"
+  },
+  {
+    "id": "pilot",
+    "idea": "用小样找分歧",
+    "source": "带着能试的东西讨论",
+    "quote": "讨论一个可逆的小想法时，做出最小可见的效果，可以让双方更快发现真正的分歧。",
+    "application": "双方说不清差别时，先用最小可逆的对照看出哪种判断成立。",
+    "address": "https://x.com/poteto/status/2121417335055831368",
+    "matches": "只要求文字分析时不要求制作原型。"
+  },
+  {
+    "id": "repro",
+    "idea": "找到最短触发路径",
+    "source": "先跑通一个任务，再考虑并行",
+    "quote": "她介绍了自己在 Cursor 中如何把反复发生的错误变成团队能复用的操作步骤。处理缺陷报告时，先核对版本和重复报告，证据不够就补问，再尝试复现。只有一项任务的结果已经值得信赖，让更多 AI 分头处理才有意义。",
+    "application": "从可用记录找出在什么条件下出现偏差，区分偶发现象与稳定复现。",
+    "address": "https://x.com/poteto/status/2058975157503570132",
+    "matches": "只查原因就停在诊断，禁止扩大改动范围。"
+  },
+  {
+    "id": "rootCause",
+    "idea": "追溯共同根因",
+    "source": "Fix Root Causes",
+    "quote": "追到第一次出错的位置",
+    "application": "把症状追到第一次偏离预期的地方，识别还有哪些路径经过这里。",
+    "address": "https://github.com/cursor/plugins/blob/main/pstack/skills/principle-fix-root-causes/SKILL.md",
+    "matches": "问题陈述不能当作已知原因。只查时不提改动。"
+  },
+  {
+    "id": "wishPrevent",
+    "idea": "让同类问题不再复发",
+    "source": "把「快一点」改成一次大胆的实验",
+    "quote": "给 AI 一个看起来很难达到的目标，可能迫使它换一种解法。她用提速、删代码、把历史故障变成属性测试、检查隐藏假设举例。",
+    "application": "获准彻底解决时，从失败案例提炼共同条件，留下能证明修复前失败、修复后通过的可重复检查。",
+    "address": "https://x.com/poteto/status/2126754224843473374",
+    "matches": "未授权修复则不使用。"
+  },
+  {
+    "id": "flow",
+    "idea": "看清交接",
+    "source": "先分系统建模，再串起用户旅程",
+    "quote": "分别描述各子系统的状态，再把关键用户路径画出来。这样能检查跨模块交接时，是否有人漏掉了下一步。",
+    "application": "顺着实际经历检查每一步交给谁、什么状态容易被遗漏、失败后怎样继续。",
+    "address": "https://x.com/poteto/status/2119521036660314339",
+    "matches": "不自行假定系统支持某种状态。"
+  },
+  {
+    "id": "prevent",
+    "idea": "让错误更早暴露",
+    "source": "把审查时间用在最有价值的地方",
+    "quote": "她把工程结构、自动检查、文字说明和人工审查分层。越早能通过结构避免的问题，越少需要每次靠人重新发现。",
+    "application": "找到最早能防错的环节，既能拦住错误，也让合理情况通过。",
+    "address": "https://x.com/poteto/status/2111133080526495985",
+    "matches": "判断不确定时交给人复核。"
+  },
+  {
+    "id": "feedback",
+    "idea": "把反馈交给下一位",
+    "source": "一条用户反馈，谁负责把它变成结果 · 14:15",
+    "quote": "协调角色按功能划分任务，执行者把可审查的改动、录屏或截图带回来。",
+    "application": "把具体表现、复现线索和可核对的结果交给负责的环节，保留原始证据。",
+    "address": "https://www.youtube.com/watch?v=A63sedG-p5Q&t=855s",
+    "matches": "不编造责任归属和复现结果。"
+  },
+  {
+    "id": "trigger",
+    "idea": "只在发生变化时行动",
+    "source": "让事件决定何时启动助手",
+    "quote": "固定时间唤醒助手，可能反复得到没有变化的结果。她建议在支持事件通知的流程里，让具体变化触发工作。",
+    "application": "重复处理前，先分清真正的新变化、重复信号和无需行动的情况。",
+    "address": "https://x.com/poteto/status/2127826975704088770",
+    "matches": "不修改用户指定的执行频率或擅自创建任务。"
+  },
+  {
+    "id": "subtract",
+    "idea": "保住价值再删减",
+    "source": "把「快一点」改成一次大胆的实验",
+    "quote": "给 AI 一个看起来很难达到的目标，可能迫使它换一种解法。她用提速、删代码、把历史故障变成属性测试、检查隐藏假设举例。",
+    "application": "先认清绝不能损失的内容或能力，再合并重复、去掉干扰。",
+    "address": "https://x.com/poteto/status/2126754224843473374",
+    "matches": "不适用于缩短运行耗时。不可改变原有数值、节奏或被保护的信息。"
+  },
+  {
+    "id": "simplify",
+    "idea": "省去重复劳动",
+    "source": "把每天重复做的核对交出去 · 19:39",
+    "quote": "重复的测量和格式转换可以固定为命令，避免每次都临时写一套脚本，测量条件也更容易保持一致。",
+    "application": "看看哪段搬运、转换、核对可以省掉，把判断和例外交给人。",
+    "address": "https://www.youtube.com/watch?v=MN9dGgmLyso&t=1179s",
+    "matches": "先验证一次，不自动扩大执行权限。"
+  },
+  {
+    "id": "maintenance",
+    "idea": "避免补丁变惯例",
+    "source": "小补丁也会成为下次的范例",
+    "quote": "一个临时处理被保留下来，下一个助手可能照搬。她提醒，在允许修复的场景下，要评估解决共同原因是否比继续加例外更划算。",
+    "application": "多处反复出现的例外，先找共同来源，留下可信做法供下次沿用。",
+    "address": "https://x.com/poteto/status/2121646643124809848",
+    "matches": "不未经许可大规模重构。"
+  },
+  {
+    "id": "cost",
+    "idea": "计算完整代价",
+    "source": "把复核和返工也算进节省的时间 · 00:48",
+    "quote": "写代码用时缩短了，她却发现自己在审查上花了更多时间。",
+    "application": "把准备、等待、复核和返工一起比较，检查是否只是转移了负担。",
+    "address": "https://www.youtube.com/watch?v=7jeWwLvx0F0&t=48s",
+    "matches": "缺数据只建议测量，不报收益。"
+  },
+  {
+    "id": "raw",
+    "idea": "回到原始材料",
+    "source": "Sharpen",
+    "quote": "回到原始材料 / 区分事实与推测",
+    "application": "从最接近事实的记录取证，统一口径、核对来源和汇总结果，缺失不能当成零。",
+    "address": "https://github.com/lgs/lauren-plugins/blob/main/pstack/skills/sharpen/SKILL.md",
+    "matches": "不可编造来源或数据，不把尚未看到的材料当成事实。"
+  },
+  {
+    "id": "review",
+    "idea": "检验前提",
+    "source": "先检查前提，再检查用户看得到的行为",
+    "quote": "任务里给出的原因可能只是猜测。她建议先审视这个前提，再把测试对准人能观察到的行为，减少对内部写法的依赖。",
+    "application": "把最关键的猜测变成可以被证据推翻的判断，先查它是否成立。",
+    "address": "https://x.com/poteto/status/2097380152703615396",
+    "matches": "不把疑点当作事实。"
+  },
+  {
+    "id": "explain",
+    "idea": "让理由落到选择上",
+    "source": "说明一条原则究竟改了哪一个选择",
+    "quote": "她看重能长期复用的简短原则，也要求助手讲清这条原则具体影响了哪个决定。这正好能用来检查改写器的引用。",
+    "application": "说明这条依据改变了哪一个具体决定，以及不采用它会怎样。",
+    "address": "https://x.com/poteto/status/2110496830429839869",
+    "matches": "不凭空归因或冒充原作者。"
+  },
+  {
+    "id": "goalOutcome",
+    "idea": "从交付倒推",
+    "source": "The pstack guide · If you only remember one thing",
+    "quote": "找到最短复现步骤 / 把交付和验收说清楚",
+    "application": "明确别人拿到成品能做什么，再给出最小而具体的完成标准。",
+    "address": "https://github.com/lgs/lauren-plugins/blob/main/pstack/docs/guide/README.md#if-you-only-remember-one-thing",
+    "matches": "任务必须明确，不擅自加期限、数量、工具或额外任务。"
+  },
+  {
+    "id": "benchmark",
+    "idea": "测真实差异",
+    "source": "Verify and ship · Benchmark checklist",
+    "quote": "量出用户等了多久",
+    "application": "固定输入和条件，从真正开始到拿到结果重复比较，区分改善和自然波动。",
+    "address": "https://github.com/lgs/lauren-plugins/blob/main/pstack/docs/guide/06-verify-and-ship.md#vet-a-measured-number-with-benchmark-checklist",
+    "matches": "只测量就不做优化，不放大指定目标。"
+  },
+  {
+    "id": "prove",
+    "idea": "在真实条件下验收",
+    "source": "Prove It Works",
+    "quote": "用真实结果验收",
+    "application": "让最终使用者按实际路径试一次，直接观察目标能否达成、该保留的是否完好。",
+    "address": "https://github.com/cursor/plugins/blob/main/pstack/skills/principle-prove-it-works/SKILL.md",
+    "matches": "不能声称已经验证，不为纯文字小改增加程序测试。"
+  },
+  {
+    "id": "impact",
+    "idea": "让贡献看得见",
+    "source": "先让 AI 复述你要改变什么 · 15:30",
+    "quote": "团队交付的 PR 包含修复、性能和可靠性工作。解读这个数字时，先问其中哪些改变了用户能做的事。",
+    "application": "用受益者前后的实际变化说明价值，区分本人贡献和工作量，缺数据就用可核对的事实。",
+    "address": "https://www.youtube.com/watch?v=wyM8cSv85hk&t=930s",
+    "matches": "没有证据时不宣称有效，不强加业务目标。"
+  },
+  {
+    "id": "map",
+    "idea": "让人独立走通",
+    "source": "让 AI 知道去哪里验证",
+    "quote": "pstack 指南第一篇关注一个常见的等待环节。AI 改完一处，用户就得打开应用替它检查。她建议给 AI 一张按用户操作组织的功能地图，标明入口、操作方法和容易出错的地方，再配上能驱动真实应用的工具。这样，同一条路径可以在下次修改后重新检查。",
+    "application": "从真实起点写到成功信号，在最容易迷失的地方补上下一步。",
+    "address": "https://x.com/poteto/status/2094457600259842065",
+    "matches": "不虚构按钮名称或功能。"
+  },
+  {
+    "id": "evaluate",
+    "idea": "让对照有意义",
+    "source": "把复核和返工也算进节省的时间 · 17:47",
+    "quote": "改写一条工作方法前先设评分条件，让新旧版本处理同样的任务，避免只靠主观印象判断。",
+    "application": "先定判据，用相同任务比较前后，再换陌生说法检查是否仍然成立。",
+    "address": "https://www.youtube.com/watch?v=7jeWwLvx0F0&t=1067s",
+    "matches": "不能拿已调试的题推断总体覆盖。"
+  },
+  {
+    "id": "sharpen",
+    "idea": "让判断站得住",
+    "source": "Sharpen",
+    "quote": "回到原始材料 / 区分事实与推测",
+    "application": "分清事实、推断和未知，说明什么独立证据会改变判断。",
+    "address": "https://github.com/lgs/lauren-plugins/blob/main/pstack/skills/sharpen/SKILL.md",
+    "matches": "不替用户拍板，不用假设补数据。"
+  },
+  {
+    "id": "contrast",
+    "idea": "让候选真正不同",
+    "source": "用原型回答设计分歧",
+    "quote": "pstack 指南第二篇把问题拆为两层。先理清现状和历史取舍，再判断下一步该做什么。面对很长的团队讨论，可以先让 AI 独立复述争议，以免提问者自己的猜测先入为主。涉及交互的分歧，则用几种可切换的小原型比较，让运行结果帮助决策。",
+    "application": "用户需要多个选择时，让它们在角度、机制或体验上有实质区别，数量沿用原话。",
+    "address": "https://x.com/poteto/status/2097732320606507506",
+    "matches": "沿用指定数量，要求单一成品时不强加备选。"
+  },
+  {
+    "id": "brief",
+    "idea": "让摘要帮助决定",
+    "source": "同时跟进多个任务时，摘要应该帮助决定",
+    "quote": "她在并行推进多个项目时，希望快速看懂自上次交流以来的变化，尤其重视需要本人决定的事项及其背景。",
+    "application": "突出发生了什么变化、它意味着什么、哪件事还需要读者判断。",
+    "address": "https://x.com/poteto/status/2109024196760305861",
+    "matches": "不捏造决定、责任人或期限。"
+  }
+]

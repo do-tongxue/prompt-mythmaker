@@ -23,6 +23,34 @@ import Foundation
         try Data("{}".utf8).write(to:file)
         precondition(resolve([fake.path]) == nil)
         print("Setup prompt, missing CLI, live profile detection and invalid profile passed.")
+        let methods = Set(ReferenceLibrary.methods.map(\.id))
+        precondition(methods.count == 33 && methods.isSuperset(of: ReferenceLibrary.ids))
+        for item in ReferenceLibrary.methods {
+            precondition(ReferenceLibrary.guidance.contains("\n" + item.id + "｜"))
+            precondition(URL(string: item.address)?.scheme == "https" && !item.quote.isEmpty)
+        }
+        precondition(ReferenceLibrary.guidance.contains("不要先重复"))
+        let request = "不要改写，只帮我标出有歧义的句子"
+        precondition(!RewritePolicy.isGreeting(request) && RewritePolicy.isGreeting("早上好！"))
+        precondition(!RewritePolicy.isGreeting("你好，帮我写封邮件。"))
+        let packet = #"""
+        {"disposition":"rewritten","body":"不要改写，只帮我标出有歧义的句子，并列出每种可能的理解。","references":[null,{"id":"bad"},{"id":"raw","excerpt":"不存在","application":"无关"},{"id":"contrast","excerpt":"每种可能的理解","application":"对照不同读法"},{"id":"contrast","excerpt":"理解","application":"重复"}]}
+        """#
+        let answer = try CodexTranslator.decode(Data(packet.utf8), for: request)
+        precondition(answer.isValid(for: request) && answer.referenceIDs == ["contrast"])
+        precondition(answer.prompt == request + "，并列出每种可能的理解。")
+        let plain = try CodexTranslator.decode(Data(answer.prompt.utf8), for: request, plain: true)
+        precondition(plain.prompt == answer.prompt && plain.referenceIDs.isEmpty && plain.isValid(for: request))
+        let unchanged = try CodexTranslator.decode(Data(request.utf8), for: request, plain: true)
+        precondition(unchanged.disposition == .unchanged)
+        let question = try CodexTranslator.decode(Data(#"{"disposition":"clarification","body":"需要交付哪种文件"}"#.utf8), for: request)
+        precondition(question.disposition == .clarification && question.isValid(for: request))
+        for invalid in ["", "{}", "error: failed", "{bad", #"{"disposition":"rewritten","body":""}"#] {
+            precondition((try? CodexTranslator.decode(Data(invalid.utf8), for: request, plain: true)) == nil)
+        }
+        precondition(OfflineTranslator.translate("每回切换账号就崩溃，彻底解决").body.contains("「切换账号」"))
+        precondition(OfflineTranslator.translate("最近的差评多了起来").referenceIDs == ["raw"])
+        print("Method index, online copy, citations and local actions passed.")
         let casesURL = Bundle.main.url(forResource: "SpokenCases", withExtension: "json")!
         let cases = try JSONDecoder().decode([[String]].self, from: Data(contentsOf: casesURL))
         for row in cases {

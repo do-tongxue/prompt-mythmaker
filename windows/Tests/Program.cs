@@ -84,14 +84,32 @@ Require(errors.Count == 0, $"{errors.Count} Mac parity failures:\n{string.Join("
 Require(ReferenceLibrary.All.Select(reference => reference.Id).Distinct().Count() == 13, "Expected 13 unique methods.");
 Console.WriteLine($"Mac parity: {fixture.RootElement.GetArrayLength()} inputs verified.");
 
+Require(ReferenceLibrary.Methods.Select(r => r.Id).Distinct().Count() == 33 &&
+    ReferenceLibrary.Methods.All(r => ReferenceLibrary.Guidance.Contains("\n" + r.Id + "｜") &&
+        r.Address.StartsWith("https://") && r.Quote.Length > 0), "Check method IDs and sources.");
+Require(ReferenceLibrary.Guidance.Contains("不要先重复"), "Missing online guidance.");
+const string protectedText = "不要改写，只帮我标出有歧义的句子";
+Require(!RewritePolicy.IsGreeting(protectedText) && !RewritePolicy.IsGreeting("你好，帮我写封邮件。"), "Task skipped.");
+var edited = CodexTranslator.Decode("""
+    {"disposition":"rewritten","body":"不要改写，只帮我标出有歧义的句子，并列出每种可能的理解。","references":[null,{"id":"bad"},{"id":"raw","excerpt":"不存在","application":"无关"},{"id":"contrast","excerpt":"每种可能的理解","application":"对照不同读法"},{"id":"contrast","excerpt":"理解","application":"重复"}]}
+    """, protectedText);
+Require(edited.IsValidFor(protectedText) && edited.ReferenceIds.SequenceEqual(["contrast"]) &&
+    edited.Prompt == protectedText + "，并列出每种可能的理解。", "A valid prompt must remain copyable.");
+var question = CodexTranslator.Decode("""{"disposition":"clarification","body":"需要交付哪种文件"}""", protectedText);
+Require(question.Disposition == Disposition.Clarification && question.IsValidFor(protectedText), "Question lost.");
+Require(OfflineTranslator.Translate("每回切换账号就崩溃，彻底解决").Body.Contains("「切换账号」"), "Lost trigger.");
+Require(OfflineTranslator.Translate("最近的差评多了起来").ReferenceIds.SequenceEqual(["raw"]), "Missing offline source.");
+
 const string response = """
     {"disposition":"rewritten","title":"核对报告数字","body":"逐项核对报告里的每个数字并标注来源。","references":[{"id":"raw","excerpt":"标注来源","application":"让数字能追溯。"}]}
     """;
 var decoded = CodexTranslator.Decode(response, "核对报告里的数字来源");
 Require(decoded.Disposition == Disposition.Rewritten && decoded.ReferenceIds.SequenceEqual(["raw"]), "Valid model response was rejected.");
 Require(decoded.ReferenceApplications?["raw"] == "「标注来源」\n让数字能追溯。", "Reference application was misformatted.");
-RequireThrows<InvalidOperationException>(() => CodexTranslator.Decode(response.Replace("\"raw\"", "\"bad\""), "核对报告"));
-RequireThrows<InvalidOperationException>(() => CodexTranslator.Decode(response.Replace("\"excerpt\":\"标注来源\"", "\"excerpt\":\"正文没有这句话\""), "核对报告"));
+Require(CodexTranslator.Decode(response.Replace("\"raw\"", "\"bad\""), "核对报告").ReferenceIds.Count == 0,
+    "Unknown citations should not replace the body.");
+Require(CodexTranslator.Decode(response.Replace("\"excerpt\":\"标注来源\"", "\"excerpt\":\"正文没有这句话\""), "核对报告").Prompt == decoded.Prompt,
+    "An unmatched excerpt must not erase a valid body.");
 RequireThrows<InvalidOperationException>(() => CodexTranslator.Decode("{\"disposition\":\"rewritten\"}", "核对报告"));
 
 const string unchanged = """{"disposition":"unchanged","title":"","body":"","references":[]}""";

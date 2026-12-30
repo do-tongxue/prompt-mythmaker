@@ -183,11 +183,6 @@ public partial class MainWindow : Window
                 try
                 {
                     output = await CodexTranslator.TranslateAsync(request, token, agent);
-                    if (output.Disposition == Disposition.Unchanged && !RewritePolicy.ShouldReturnOriginal(request))
-                    {
-                        notice = "联网未改写，已使用本机规则。";
-                        output = await Task.Run(() => OfflineTranslator.Translate(request), token);
-                    }
                 }
                 catch (Exception) when (!token.IsCancellationRequested)
                 {
@@ -543,7 +538,7 @@ public partial class MainWindow : Window
             return;
         ReferencesList.Children.Clear();
         Hyperlink? firstLink = null;
-        foreach (var reference in ReferenceLibrary.Get(output.ReferenceIds))
+        foreach (var reference in ReferenceLibrary.Get(output.ReferenceIds, output.FromAgent))
         {
             var adjustment = reference.Application;
             if (output.ReferenceApplications?.TryGetValue(reference.Id, out var applied) == true)
@@ -565,7 +560,8 @@ public partial class MainWindow : Window
             firstLink ??= link;
             group.Children.Add(new TextBlock
             {
-                Text = "“" + reference.Quote + "”", Foreground = (Brush)FindResource("MutedBrush"),
+                Text = output.FromAgent || !ReferenceLibrary.Ids.Contains(reference.Id)
+                    ? "资料摘要 · " + reference.Quote : "“" + reference.Quote + "”", Foreground = (Brush)FindResource("MutedBrush"),
                 TextWrapping = TextWrapping.Wrap
             });
             group.Children.Add(new TextBlock

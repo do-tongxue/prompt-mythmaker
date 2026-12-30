@@ -540,7 +540,7 @@ private extension Brief {
                 // Strip the symptom before considering the action or the trigger.
                 topic.removeSubrange(match)
             }
-            topic = topic.replacing(#"^(?:能不能|能否|是否|可不可以|先|再|仅|只|就|处理|排查|检查|定位|复现|分析|查看|查|看一看|看看|看|一下|修复|解决|修好|这个|那个|这次|这款|软件|程序|应用|让|把|将|为什么|是什么|怎么|如何)+"#, "")
+            topic = topic.replacing(#"^(?:能不能|能否|是否|可不可以|先|再|仅|只|就|处理|排查|检查|定位|复现|分析|查看|查|看一看|看看|看|一下|每次|每回|彻底|修复|解决|修好|这个|那个|这次|这款|软件|程序|应用|让|把|将|为什么|是什么|怎么|如何)+"#, "")
             topic = topic.replacing(#"(?:检查|一下|这个|这次|怎么|如何|为什么|原因|日志|问题|故障|现象|不要再发生|不要发生|防止|避免|不再|发生|出现|解决|处理|改好|修复|修好|修|复现|最小改动|最小|优化下?|的时候|期间|时|一直|突然|老是|总是|(?<=时)总|经常|再|又|就|会|的|并|了|掉|\s)+$"#, "").trimmed
             let timing = #"(?:之后|以后|后)(?:这个|该)?(?:应用程序|应用|程序|软件|系统)?$"#
             if topic.matches(timing) {
@@ -666,6 +666,7 @@ enum OfflineTranslator {
         let intent: String
         let pattern: String
         let context: String?
+        let principle: String?
         let goal: String
         let method: String
     }
@@ -680,7 +681,7 @@ enum OfflineTranslator {
     // Read the situation and desired outcome together before interpreting short verbs.
     private static func outcome(_ input: String, _ brief: Brief) -> Translation? {
         let topic = brief.task
-        guard topic.matches("优化|改进|改善|提升|提高|扩大|减少|降低|降下来|降下去|降一点|变少|少一点|变好|解决|怎么办|咋办|怎么做|变多|增多|太高|越来越多|越来越少"),
+        guard topic.matches("优化|改进|改善|提升|提高|扩大|减少|降低|降下来|降下去|降一点|变少|少一点|变好|解决|怎么办|咋办|怎么做|变多|增多|多了起来|太高|越来越多|越来越少"),
               !brief.tasks.contains(where: { $0.matches("^(?:对比|统计|只|仅|不要|不需要|不想|别|帮我写|写|起草|回复|解释|翻译|生成|把标题|修改标题|整理|分析.*(?:数据|报告)|列出|检查|排查|修复|做一|设计|总结|提取|为什么|为啥|找找原因|查明原因|先查原因|是什么原因)|「|“|[0-9]+ *[、.)]|另外|顺便|再帮我") }),
               !input.matches("只输出|只返回|不要扩写|不推断|不分析|不要分析|不用分析|只改错别字") else { return nil }
         var details = brief.tasks.filter { !$0.matches("^(?:能不能|请|帮我|能否|麻烦|想|再|可以|给我|稍微|需要)*(?:优化|改善|改进|调整|提升|改好|完善)(?:一下|下|一点|一些|它|这个)?$") }
@@ -698,10 +699,10 @@ enum OfflineTranslator {
         var goal = rule.goal
         if rule.intent == "减少店铺差评" {
             guard !topic.matches("增加差评|提高差评|让差评变多") else { return nil }
-            if !topic.matches("变多|增多|越来越多|增加|升高|上升") {
+            if !topic.matches("变多|增多|多了起来|越来越多|增加|升高|上升") {
                 goal = "分析店铺收到差评的原因，提出减少差评的具体措施"
             }
-            details.removeAll { $0.matches("^(?:(?:我们|我的|我家|这家)?(?:店铺|店里|店|网店)的?)?(?:最近|近期)?差评(?:变多|增加|增多|太多|越来越多)(?:了)?$|^(?:让|希望|想让|希望能让)?差评(?:变少|少一点|减少|降下来)(?:了)?$|^(?:如何|怎么|怎样)?(?:减少|降低)(?:店铺)?差评$") }
+            details.removeAll { $0.matches("^(?:(?:我们|我的|我家|这家)?(?:店铺|店里|店|网店)的?)?(?:最近|近期)?的?差评(?:变多|增加|增多|太多|越来越多|多了起来)(?:了)?$|^(?:让|希望|想让|希望能让)?差评(?:变少|少一点|减少|降下来)(?:了)?$|^(?:如何|怎么|怎样)?(?:减少|降低)(?:店铺)?差评$") }
         }
         guard let lead = brief.complete(goal) else { return nil }
         let output = Translation(title: rule.intent, body: lead + "\n\n" + rule.method, referenceIDs: [])
@@ -745,6 +746,17 @@ enum OfflineTranslator {
 
     // Keep explicit opt-outs, but ask for missing context when no safe rewrite is available.
     static func translate(_ input: String) -> Translation {
+        let draft = draft(input)
+        // Only credit a method when the final text actually uses its full advice.
+        guard draft.disposition == .rewritten, draft.referenceIDs.isEmpty, draft.pending == nil,
+              let link = spokenRules.first(where: { $0.principle != nil && draft.body.contains($0.method) }),
+              let id = link.principle, let method = ReferenceLibrary.methods.first(where: { $0.id == id }),
+              let excerpt = link.method.split(separator: "。").first else { return draft }
+        return Translation(title: draft.title, body: draft.body, referenceIDs: [id],
+                           referenceApplications: [id: "「\(excerpt)」\n\(method.application)"])
+    }
+
+    private static func draft(_ input: String) -> Translation {
         let result = compose(input)
         guard result.disposition == .unchanged, !RewritePolicy.shouldReturnOriginal(input),
               !input.matches("不追问|不要提问|不用问|直接给正文|只输出|勿追问") else { return result }
